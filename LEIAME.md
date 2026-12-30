@@ -18,6 +18,12 @@ Jogo de mundo aberto para celular em 3D, feito em HTML5, JavaScript e three.js. 
 | `js/cidade3d.js`, `js/malha.js` | Prédios, chão, árvores e objetos em 3D |
 | `js/corpo.js` | Corpo 3D dos personagens e animações |
 | `js/figuras.js` | Efeitos: chamas, fumaça, brilhos |
+| `js/brilho.js` | Reflexo dos carros e vidros, relevo, chão molhado e neon |
+| `js/clima.js` | Chuva, trovoada, guarda-chuvas |
+| `js/impacto.js` | Tranco da câmera, faíscas e câmera lenta no último golpe |
+| `js/controle.js` | Ajuste dos botões da tela e controle Bluetooth |
+| `js/levar.js` | Exportar e importar o jogo salvo |
+| `js/desempenho.js` | Medidor de quadros, ajuste automático e teste do celular |
 | `js/map.js` | Planta da cidade, colisões, interiores, cocos escondidos |
 | `js/art.js` | Texturas pintadas por código |
 | `js/vehicles.js` | Veículos, direção e trânsito |

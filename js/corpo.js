@@ -1,11 +1,15 @@
 // Bonecos 3D: geometria, atlas de textura por personagem e animação por ossos.
 // Um boneco inteiro é uma malha só (uma chamada de desenho). O corpo é modelado com 100 unidades de altura.
 const ESC = .46 * EP; // tamanho no mundo
-const O = { quadril: 0, tronco: 1, cabeca: 2, bE: 3, aE: 4, bD: 5, aD: 6, cE: 7, pE: 8, cD: 9, pD: 10, cabelo: 11, capa: 12 };
+const O = { quadril: 0, tronco: 1, cabeca: 2, bE: 3, aE: 4, bD: 5, aD: 6, cE: 7, pE: 8, cD: 9, pD: 10, cabelo: 11, capa: 12, palpebra: 13, boca: 14, sobE: 15, sobD: 16, barra: 17 };
+// rosto que mexe: altura da boca, largura, avanço da boca aberta; sobrancelha [xFora, yFora, yMeio, xDentro, yDentro, grossura, cor]
+const BOCA = { felipe: [59, 24, 2], gustavo: [55, 31, 1.500], julia: [54, 28, 1.500], giovana: [50, 27, 1.500], angelo: [58, 22, 8.600], lelo: [60, 23, 7.200] };
+const SOBR = { felipe: [48, -24, -31, 11, -24, 6.500], gustavo: [50, -22, -32, 10, -22, 8.500], julia: [46, -15, -24, 12, -17, 5, '#4a3126'], angelo: [50, -24, -33, 11, -24, 7.500, '#c9c4bb'], lelo: [50, -19, -30, 11, -19, 7, '#4a3a33'], giovana: [47, -16, -28, 12, -19, 4.300, '#3a251d'] };
+const kCab = H => .15 * (H.gordo ? 1.040 : 1);
 function corpoTipo(H) { return H.gordo ? { om: 18.6, ty: 77, br: [5.2, 4.3, 3.2], qx: 7, pr: [8, 5.6, 3.7], nk: 5.8 } : H.fem ? { om: 12.8, ty: 77, br: [2.9, 2.4, 1.9], qx: 5.9, pr: [6.4, 4.2, 2.7], nk: 3.4 } : { om: 15.6, ty: 77, br: [4, 3.2, 2.5], qx: 5.8, pr: [6.3, 4.6, 3.1], nk: 4.5 }; }
 function ossosDe(H) {
-  const T = corpoTipo(H), b = []; for (let i = 0; i < 13; i++) b.push(new THREE.Bone()); const p = (i, pai, x, y, z) => { b[i].position.set(x, y, z); if (pai >= 0) b[pai].add(b[i]); };
-  p(0, -1, 0, 48, 0); p(1, 0, 0, 8, 0); p(2, 1, 0, 27, 0); p(3, 1, T.om, 21, 0); p(4, 3, 0, -15, 0); p(5, 1, -T.om, 21, 0); p(6, 5, 0, -15, 0); p(7, 0, T.qx, 0, 0); p(8, 7, 0, -22, 0); p(9, 0, -T.qx, 0, 0); p(10, 9, 0, -22, 0); p(11, 2, 0, 2, -5); p(12, 1, 0, 22, -7); return b;
+  const T = corpoTipo(H), b = []; for (let i = 0; i < 18; i++) b.push(new THREE.Bone()); const p = (i, pai, x, y, z) => { b[i].position.set(x, y, z); if (pai >= 0) b[pai].add(b[i]); };
+  p(0, -1, 0, 48, 0); p(1, 0, 0, 8, 0); p(2, 1, 0, 27, 0); p(3, 1, T.om, 21, 0); p(4, 3, 0, -15, 0); p(5, 1, -T.om, 21, 0); p(6, 5, 0, -15, 0); p(7, 0, T.qx, 0, 0); p(8, 7, 0, -22, 0); p(9, 0, -T.qx, 0, 0); p(10, 9, 0, -22, 0); p(11, 2, 0, 2, -5); p(12, 1, 0, 22, -7); const F = FACES[H.id] || H.face, k = kCab(H), y = q => 2 + (F.cy - q) * k, s = SOBR[H.id] || [44, -20, -26, 14, -20]; p(13, 2, 0, y(-9), 0); p(14, 2, 0, y((BOCA[H.id] || [56])[0]), 0); p(15, 2, 30 * k, y(s[1] - 3), 0); p(16, 2, -30 * k, y(s[1] - 3), 0); p(17, 0, 0, 14, 0); return b;
 }
 // ---- caminho SVG simples (M, C, L, Z) para forma do three
 function formaSvg(d, kx = 1, cx = 0, cy = 0, inc = 1) { const s = new THREE.Shape(), t = d.match(/[MCLZ]|-?[\d.]+/g); let i = 0, cm = '', on = 0; const X = () => (parseFloat(t[i++]) - cx) * inc * kx + cx * kx, Y = () => (parseFloat(t[i++]) - cy) * inc + cy; while (i < t.length) { if (/[MCLZ]/.test(t[i])) { cm = t[i++]; if (cm === 'M' && on) break; if (cm === 'Z') continue; } if (cm === 'M') { s.moveTo(X(), Y()); on = 1; cm = 'L'; } else if (cm === 'L') s.lineTo(X(), Y()); else if (cm === 'C') s.bezierCurveTo(X(), Y(), X(), Y(), X(), Y()); else i++; } return s; }
@@ -18,14 +22,15 @@ const AT = { px: [.375, .375], uv: (x, y) => [x / 512, 1 - y / 512] };
 const uvRosto = (x, y) => AT.uv(clamp((x + 70) / 140 * 256, 3, 253), clamp((y + 92) / 220 * 256, 3, 253));
 const LISO = AT.uv(192, 320);
 function atlasDe(H, o) {
-  const cv = mkCanvas(512, 512), c = cv.getContext('2d'), sk = o.verde ? VERDE : H.skin, F = FACES[H.id] || H.face, id = H.id; R(c, 0, 0, 512, 512, '#ffffff');
+  const z2 = CHARS[H.id] && G.lowRes < 2 ? 2 : 1, cv = mkCanvas(512 * z2, 512 * z2), c = cv.getContext('2d'), sk = o.verde ? VERDE : H.skin, F = FACES[H.id] || H.face, id = H.id; c.scale(z2, z2); R(c, 0, 0, 512, 512, '#ffffff');
   c.save(); c.beginPath(); c.rect(0, 0, 256, 256); c.clip(); R(c, 0, 0, 256, 256, sk.b); c.scale(256 / 140, 256 / 220); c.translate(70, 92); c.lineJoin = c.lineCap = 'round';
   { const g = c.createRadialGradient(-12, -30, 4, 0, 0, 92); g.addColorStop(0, sk.l + '99'); g.addColorStop(.5, sk.l + '22'); g.addColorStop(1, sk.s + '55'); c.fillStyle = g; c.fillRect(-70, -92, 140, 220); }
-  for (const x of [-35, 35]) { const g = c.createRadialGradient(x, 28, 2, x, 28, 22); const bl = id === 'julia' ? '#e2625f' : id === 'giovana' ? '#e0605c' : id === 'angelo' || id === 'lelo' ? '#d8483a' : '#d8604a'; g.addColorStop(0, bl + (H.fem ? '88' : '44')); g.addColorStop(1, bl + '00'); c.fillStyle = g; c.fillRect(x - 22, 6, 44, 44); }
+  for (const x of [-1, 1]) { const g = c.createLinearGradient(x * 70, 0, x * 34, 0); g.addColorStop(0, sk.s + 'aa'); g.addColorStop(1, sk.s + '00'); c.fillStyle = g; c.fillRect(x > 0 ? 34 : -70, -92, 36, 220); E(c, x * 29, -9, 19, 8, sk.s + '2e'); E(c, x * 36, 17, 12, 5, sk.l + '66'); } E(c, 0, -52, 30, 14, sk.l + '44'); E(c, 0, 10, 4, 14, sk.l + '66'); E(c, 0, 84, 13, 5, sk.s + '44');
+  for (const x of [-35, 35]) { const g = c.createRadialGradient(x, 28, 2, x, 28, 22); const bl = id === 'julia' ? '#e2625f' : id === 'giovana' ? '#e0605c' : id === 'angelo' || id === 'lelo' ? '#d8483a' : '#d8604a'; g.addColorStop(0, bl + (H.fem ? '66' : '38')); g.addColorStop(1, bl + '00'); c.fillStyle = g; c.fillRect(x - 22, 6, 44, 44); }
   if (id === 'gustavo') P(c, 'M-60,20C-52,84 -18,96 0,96C18,96 52,84 60,20C50,62 26,76 0,77C-26,76 -50,62 -60,20Z', '#3a2a2422'); if (id === 'lelo') { E(c, -14, -62, 26, 12, '#ffffff55'); E(c, -20, -66, 12, 5, '#ffffff77'); }
   if (H.beard && !o.caveira) P(c, 'M-70,10C-60,80 -30,128 0,128C30,128 60,80 70,10C50,34 40,38 24,38C10,32 -10,32 -24,38C-40,38 -50,34 -70,10Z', H.beard);
   if (o.caveira) { const g = c.createLinearGradient(0, -90, 0, 120); g.addColorStop(0, '#fffbe8'); g.addColorStop(.6, '#f0e2be'); g.addColorStop(1, '#d9a45e'); c.fillStyle = g; c.fillRect(-70, -92, 140, 222); for (const s of [-1, 1]) { P(c, `M${s * 12},-2C${s * 14},-22 ${s * 46},-26 ${s * 48},-4C${s * 48},18 ${s * 20},22 ${s * 12},8Z`, '#1a0a08'); E(c, s * 30, 0, 8, 8, '#ff7a1a'); E(c, s * 30, 0, 4, 4, '#fff3a0'); P(c, `M${s * 54},30C${s * 44},38 ${s * 38},52 ${s * 40},70`, null, '#a8874e', 5); P(c, `M${s * 10},-34L${s * 48},-26`, null, '#b89a62', 5); } P(c, 'M0,16L-9,38L-3,36L0,40L3,36L9,38Z', '#1a0a08'); RR(c, -34, 54, 68, 34, 9, '#1a0a08'); for (let i = 0; i < 7; i++) for (const y of [55, 72]) RR(c, -31 + i * 9, y, 7.500, 15, 3, '#fffaf0'); P(c, 'M8,-88L2,-66L12,-54L4,-42', null, '#a8874e', 2.500); }
-  else feicoes(c, o.verde ? { ...H, skin: VERDE } : H, {}); if (o.verde) { for (const s of [-1, 1]) { P(c, `M${s * 8},-24L${s * 30},-30L${s * 52},-22`, null, '#1d3a12', 7); P(c, `M${s * 6},-34L${s * 9},-46`, null, VERDE.s, 3); } } c.restore();
+  else feicoes(c, o.verde ? { ...H, skin: VERDE } : H, { semSob: 1 }); if (o.verde) { for (const s of [-1, 1]) { P(c, `M${s * 6},-34L${s * 9},-46`, null, VERDE.s, 3); } } c.restore();
   // camisa: frente e costas
   const T = CLOTHES.top[o.top] || o.topRaw; for (const back of [0, 1]) { c.save(); c.beginPath(); c.rect(256 + back * 128, 0, 128, 256); c.clip(); R(c, 256, 0, 256, 256, T.a); c.translate(256 + back * 128 + 64, 256 * 50 / 30); c.scale(4, 256 / 30); topPattern(c, T, back); if (T.pat === 'couro') { c.strokeStyle = '#8d8f98'; c.lineWidth = .5; if (back) { P(c, 'M-9,-40C-4,-46 4,-46 9,-40L6,-30L0,-26L-6,-30Z', '#c9a24a', '#f0dca0', .6); P(c, 'M-6,-37L-1,-35L-4,-32ZM6,-37L1,-35L4,-32Z', '#22232a'); } else { c.beginPath(); c.moveTo(0, -50); c.lineTo(0, -20); c.stroke(); R(c, -5, -50, 10, 30, '#e9e6dd'); for (const x of [-10, 8]) R(c, x, -34, 5, .8, '#8d8f98'); } } if (T.pat === '') { c.fillStyle = 'rgba(0,0,0,.06)'; for (let y = -50; y < -20; y += 5) c.fillRect(-16 + (y & 7), y, 14, .7); } c.restore(); }
   // mechas do cabelo
@@ -46,7 +51,7 @@ function geoPessoa(H, o) {
   const cint = H.gordo ? [R0(43, 9, 8, 0, 0, B.a), R0(46, 14.6, 11, 0, 0, B.a), R0(52, 16.8, 13.4, 1.4, 0, B.a)] : fem ? [R0(42, 7, 6, 0, 0, B.a), R0(45, 12.2, 8.2, 0, 0, B.a), R0(49, 12.4, 8.4, 0, 0, B.a), R0(54, 10.8, 7.2, 0, [0, 1, .4], B.a)] : [R0(42, 7, 6, 0, 0, B.a), R0(45, 11.6, 8, 0, 0, B.a), R0(52, 11.6, 8, 0, 0, B.a)];
   m.aneis(cint, 16, liso, 1);
   const tor = H.gordo ? [R0(49, 17.2, 13.6, 1.4, 0), R0(54, 18.2, 15.6, 2.6, [0, 1, .5]), R0(60, 18, 15.6, 2.6), R0(66, 17, 13.4, 1.6), R0(72, 16.6, 11.4, .8), R0(77, 15.4, 9, 0), R0(80, 11, 7, 0), R0(82.500, 6.600, 5.800, 0)] : fem ? [R0(51, 12.2, 8.2, 0, 0), R0(54, 11, 7.4, 0, [0, 1, .5]), R0(59, 9, 6.4, .2), R0(64, 9.8, 7, .8), R0(69, 10.900, 8.800, 1.900), R0(72.500, 11, 8, 1.300), R0(77, 11, 6.100, 0), R0(80, 8.500, 5, 0), R0(82, 4.800, 4.200, 0)] : [R0(49, 12.200, 8.500, 0, 0), R0(54, 11.300, 7.900, 0, [0, 1, .5]), R0(60, 11.200, 7.700, .2), R0(66, 12.400, 8.500, .600), R0(72, 13.600, 8.800, .700), R0(77, 13.400, 7.400, 0), R0(80, 9.500, 6, 0), R0(82.500, 5.600, 5, 0)];
-  m.aneis(tor, 18, uvT, 0, -Math.PI / 2);
+  tor[0].b = 17; tor[0].y -= 1.800; tor[0].rx *= 1.050; tor[0].rz *= 1.070; tor[1].b = [17, 1, .55]; m.aneis(tor, 18, uvT, 0, -Math.PI / 2);
   m.osso = 1; if (T.sem) m.aneis([R0(74, C.om - 1, 7.200, 0, 1, sk.b), R0(78.600, C.om - 1.500, 6, 0, 1, sk.b), R0(81.600, 7, 5, 0, 1, sk.b)], 14, liso, 0);
   m.aneis([R0(79, C.nk + .8, C.nk + .8, 0, 1, sk.b, 1), R0(83, C.nk, C.nk, .3, [1, 2, .5], sk.b, 1), R0(89, C.nk, C.nk, .8, 2, sk.b, 1)], 12, liso, 0);
   // ---- braços
@@ -75,7 +80,7 @@ function geoPessoa(H, o) {
   if (o.vara) { const x = -(C.om + .5); m.osso = 6; if (o.vara === 'cancela') { for (let i = 0; i < 7; i++) m.vara([x, 43, -20 + i * 11], [x, 43, -9 + i * 11], 1.900, i % 2 ? '#ffffff' : '#d8342b'); m.esf(x, 43, 59, 3.500, 3.500, 3.500, '#f0c84a', 'esf6'); } else { m.vara([x, 43, -5], [x, 43, 25], 1.300, '#1b1c22'); m.vara([x, 43, 2], [x - 5, 43, 2], 1, '#1b1c22'); } }
   if (o.escudo) { m.osso = 1; m.boxr(4, 61, 19, 27, 45, 2.200, 2, '#33506e'); m.boxr(4, 74, 20.300, 21, 9, 1, 0, '#bfe0f0'); m.boxr(4, 60, 20.300, 21, 6, 1, 0, '#f7cf2d'); }
   // ---- cabeça
-  m.osso = 2; const k = .15 * (H.gordo ? 1.04 : 1), y0 = 85, hx = (x, y, z) => [x * k, y0 + (F.cy - y) * k, z * k + .8];
+  m.osso = 2; const k = kCab(H), y0 = 85, hx = (x, y, z) => [x * k, y0 + (F.cy - y) * k, z * k + .8];
   const ys = [F.cy, F.cy - 5, lerp(F.jy, F.cy, .5), F.jy, F.jy - 18, 26, 14, 0, -12, -26, -38, -48, -58, -67, -74, -80, -84, -87.500];
   m.aneis(ys.map(y => { const [rx, rz, zc] = perfil(F, y), p = hx(0, y, zc); return { y: p[1], x: 0, z: p[2], rx: rx * k, rz: rz * k, b: 2, e: y > -40 ? .93 : 1, cor: '#ffffff', fy: y }; }), 22, (p, u, i, nz) => { const a = Math.cos(u * TAU); return a > -.02 ? uvRosto(p[0] / k, ys[Math.min(i, ys.length - 1)]) : uvRosto(p[0] > 0 ? 69 : -69, -88); }, 0);
   const frente = (x, y) => { const [rx, rz, zc] = perfil(F, clamp(y, -80, F.cy - 4)); return rz * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / (rx + 6)), 2.200))) + zc; };
@@ -84,8 +89,18 @@ function geoPessoa(H, o) {
   // nariz e orelhas
   if (!o.caveira) { const n = four ? { gustavo: [13, 34], felipe: [12, 37], julia: [9.500, 32], giovana: [9.500, 31], angelo: [15, 34], lelo: [15, 36] }[id] : [11, 33], z = frente(0, n[1]); let p = hx(0, n[1] - 4, z + 1); m.esf(p[0], p[1], p[2], n[0] * k * .8, 7 * k, 9.500 * k, sk.b); p = hx(0, n[1] - 18, z - 1); m.esf(p[0], p[1], p[2], 5.500 * k, 17 * k, 6.500 * k, sk.b, 'esf6'); }
   if (!o.caveira) for (const s of [-1, 1]) { const p = hx(s * (F.hw + 1), 12, -6); m.geo(prim('esf'), mat4(p[0], p[1], p[2], 0, s * .35, 0, 4.500 * k, 17 * k, 11 * k), sk.b); if (o.acc === 'argola' || id === 'giovana') { const q = hx(s * (F.hw + 4), 38, -3); m.geo(prim('toro'), mat4(q[0], q[1], q[2], 0, Math.PI / 2, 0, 8 * k), '#f0c84a'); } }
-  if (!o.caveira) { if (PELOS[id]) dobra(ext(formaSvg(PELOS[id][0]), PELOS[id][1]), -2, '#ffffff', 1); if (id === 'angelo') dobra(ext(formaSvg('M-36,62C-36,46 -20,39 -5,42L0,45L5,42C20,39 36,46 36,62C26,56 14,53 0,55C-14,53 -26,56 -36,62Z'), 5), 6, '#ffffff', 1); if (id === 'lelo') dobra(ext(formaSvg('M-37,74C-41,56 -26,40 -5,43L0,46L5,43C26,40 41,56 37,74C32,66 30,60 24,57C12,53 -12,53 -24,57C-30,60 -32,66 -37,74Z'), 4), 4, '#ffffff', 1);
+  if (!o.caveira) { if (PELOS[id]) dobra(ext(formaSvg(PELOS[id][0]), PELOS[id][1]), -2, '#ffffff', 1); if (id === 'angelo') { const n = 22, q0 = m.k, W = lin('#ffffff'), T = (L, x) => { x = Math.abs(x); for (let i = 1; i < L.length; i++) if (x <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (x - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); return L[L.length - 1][1]; }; for (let i = 0; i <= n; i++) { const x = lerp(-61, 61, i / n), a = T([[0, 42], [34, 41], [48, 33], [57, 20], [61, 9]], x), b = T([[0, 121], [16, 119], [34, 110], [46, 92], [56, 62], [61, 26]], x); for (let j = 0; j <= 6; j++) { const y = lerp(a, b, j / 6), p = hx(x, y, frente(x, y) + 8), uv = uvRosto(x, y); m.vert(p[0], p[1], p[2], x * .014, -.1, .9, uv[0], uv[1], W); } } for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) { const q = q0 + i * 7 + j; m.i.push(q, q + 1, q + 8, q, q + 8, q + 7); } } if (id === 'angelo') dobra(ext(formaSvg('M-36,62C-36,46 -20,39 -5,42L0,45L5,42C20,39 36,46 36,62C26,56 14,53 0,55C-14,53 -26,56 -36,62Z'), 5), 6, '#ffffff', 1); if (id === 'lelo') dobra(ext(formaSvg('M-37,74C-41,56 -26,40 -5,43L0,46L5,43C26,40 41,56 37,74C32,66 30,60 24,57C12,53 -12,53 -24,57C-30,60 -32,66 -37,74Z'), 4), 4, '#ffffff', 1);
   if (H.must) dobra(ext(formaSvg('M-28,54C-22,40 -6,40 0,44C6,40 22,40 28,54C14,50 -14,50 -28,54Z'), 4), 0, H.must);
+  }
+  // pálpebra, boca aberta e sobrancelhas: cada uma num osso próprio
+  if (!o.caveira) {
+    const sg = m.det ? 4 : 7, [by, bw, bz] = BOCA[id] || [56, H.grin === 0 ? 15 : 22, 1.500], le = fem ? '#1c1210' : '#3a241c';
+    // faixa em colunas: acompanha a curva do rosto. y0 e y1 = [ponta, meio]
+    const faixa = (cx, w, y0, y1, z, cor) => { const n = m.det ? 4 : 8, o = m.k, c = lin(cor); for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, e = Math.sqrt(1 - u * u * .96), x = cx + u * w; for (const v of [0, .5, 1]) { const y = lerp(lerp(y0[0], y0[1], e), lerp(y1[0], y1[1], e), v), p = hx(x, y, frente(x, y) + z); m.vert(p[0], p[1], p[2], x * .012, 0, 1, LISO[0], LISO[1], c); } } for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const q = o + i * 3 + j; m.i.push(q, q + 1, q + 4, q, q + 4, q + 3); } };
+    m.osso = 13; for (const s of [-1, 1]) { faixa(s * 29, 17, [2, -10], [3, 11.500], 2, shade(sk.b, -.06)); faixa(s * 29, 16.500, [2, 9], [3, 13], 2.400, le); }
+    m.osso = 14; faixa(0, bw * 1.060, [by - 5, by - 7], [by - 3, by + 25], bz, id === 'angelo' ? '#a85a50' : fem ? '#c9525a' : '#a8564b'); faixa(0, bw * .96, [by - 3, by - 4], [by - 2, by + 21.500], bz + .5, '#4a1214'); faixa(0, bw * .52, [by + 15, by + 9], [by + 15, by + 19.500], bz + 1, '#d8606a'); faixa(0, bw * .86, [by - 2, by - 3.500], [by - 1, by + 6.500], bz + 1.500, '#fffaf2');
+    const q = SOBR[id] || [44, H.brave ? -23 : -20, H.brave ? -22 : -28, 13, H.brave ? -15 : -20, 6], cb = o.verde ? '#1d3a12' : q[6] || H.browc || H.hair.d; for (const s of [1, -1]) { m.osso = s > 0 ? 15 : 16; const g = q[5] / 2, xm = (q[0] + q[3]) / 2; dobra(new THREE.ExtrudeGeometry(formaSvg(`M${q[0] + 2},${q[1]}C${xm + 9},${q[2] - g} ${xm - 9},${q[2] - g} ${q[3]},${q[4] - g}L${q[3] - 1},${q[4] + g}C${xm - 9},${q[2] + g * 1.500} ${xm + 9},${q[2] + g * 1.500} ${q[0] + 2},${q[1]}Z`, s), { depth: 1.200, bevelEnabled: !m.det, bevelThickness: 1, bevelSize: .8, bevelSegments: 1, curveSegments: sg }), 1.400, cb); }
+    m.osso = 2;
   }
   // óculos
   const g = CLOTHES.gls[o.gls]; if (g && g.t) { const d = FORMA_OCULOS[g.t]; for (const s of [-1, 1]) { dobra(ext(formaSvg(d, s, 33, 0, 1.080), 2.500), 6, g.a); dobra(new THREE.ShapeGeometry(formaSvg(d, s, 33, 0, g.t === 'red' ? .86 : .9), 7), 10.600, g.t === 'red' ? '#e8f4ff' : g.l); const a = hx(s * 60, -8, frente(58, -8) + 5), b = hx(s * (F.hw + 4), -4, -8); m.vara(a, b, 2.400 * k, g.a); } m.vara(hx(-9, -9, frente(0, -9) + 8), hx(9, -9, frente(0, -9) + 8), 2.600 * k, g.a); }
@@ -140,7 +155,7 @@ const _inv = {};
 const NBO = 13, LER = Array.from({ length: NBO }, () => [0, 0, 0]);
 class Ator {
   constructor(H, o, pai) {
-    this.H = H; this.m = modeloPessoa(H, o); this.m.n++; this.b = ossosDe(H); this.mesh = new THREE.SkinnedMesh(this.m.geo, this.m.mat); this.mesh.add(this.b[0]); this.mesh.updateMatrixWorld(true); const kk = H.gordo ? 'g' : H.fem ? 'f' : 'm'; const sk = new THREE.Skeleton(this.b, _inv[kk]); if (!_inv[kk]) _inv[kk] = sk.boneInverses; this.mesh.bind(sk, new THREE.Matrix4()); this.mesh.boundingSphere = this.m.geo.boundingSphere; this.mesh.castShadow = true;
+    this.H = H; this.m = modeloPessoa(H, o); this.m.n++; this.b = ossosDe(H); this.mesh = new THREE.SkinnedMesh(this.m.geo, this.m.mat); this.mesh.add(this.b[0]); this.mesh.updateMatrixWorld(true); const kk = (H.gordo ? 'g' : H.fem ? 'f' : 'm') + (CHARS[H.id] ? H.id : (H.face || F0).cy); const sk = new THREE.Skeleton(this.b, _inv[kk]); if (!_inv[kk]) _inv[kk] = sk.boneInverses; this.mesh.bind(sk, new THREE.Matrix4()); this.mesh.boundingSphere = this.m.geo.boundingSphere; this.mesh.castShadow = true;
     this.g = new THREE.Group(); this.g.add(this.mesh); this.e = ESC * (H.alt || 1); this.g.scale.setScalar(this.e); this.yaw = 0; this.f = 0; this.r = LER.map(v => [...v]); this.hy = 48; this.alo = 0; this.per = 0; this.som = 1; this.kx = 1; this.pai = pai || G.sc.cena; this.pai.add(this.g);
   }
   veste(o) { const a = this.m; this.m = modeloPessoa(this.H, o); this.m.n++; this.mesh.geometry = this.m.geo; this.mesh.material = this.m.mat; this.mesh.boundingSphere = this.m.geo.boundingSphere; largaPessoa(a); }
@@ -194,11 +209,26 @@ class Ator {
       case 'prep': { const v = Math.sin(G.t * 40) * .03; z(5, .95 + v, 0, -.55); z(6, -2.050); z(3, -1.150, 0, .3); z(4, -1.300 + v); T[1][1] = -.85; T[2][1] = .75; T[1][0] = .05; hy -= 3; break; }
       case 'joga': z(5, arma(-2.900, -.9, .4), 0, -.2); z(6, arma(-.6, -.1, .4)); z(3, arma(-2.900, -.9, .4), 0, .2); z(4, arma(-.6, -.1, .4)); T[1][0] = arma(-.5, .55, .4); break;
     } }
+    if (x.sombra) { T[5][0] = -1.050; T[5][1] = 0; T[5][2] = -.05; T[6][0] = -1.500; }
     { const e = Math.round((T[0][0] - this.r[0][0]) / TAU) * TAU; if (e) this.r[0][0] += e; const u = Math.round((T[0][1] - this.r[0][1]) / TAU) * TAU; if (u) this.r[0][1] += u; }
     const lp = dt > 0 ? 1 - Math.exp(-vel * dt) : 1; for (let i = 0; i < 11; i++) { const r = this.r[i], q = T[i]; for (let a = 0; a < 3; a++) r[a] += (q[a] - r[a]) * lp; this.b[i].rotation.set(r[0], r[1], r[2]); } this.hy += (hy - this.hy) * lp;
     // cabelo e capa com inércia
     const vv = clamp((x.sp || 0) / 260, 0, 1.6), w = Math.sin(t * 9) * .05 * vv + Math.sin(t * 1.7) * .02; this.cb = lerp(this.cb || 0, vv * .55 + Math.max(0, -(x.vz || 0)) * -.001, Math.min(1, dt * 7 || 1)); this.b[11].rotation.set(clamp(this.cb, -.4, .9) + w - this.r[1][0] * .6, 0, w * .6); this.b[12].rotation.set(this.cb * 1.3 + w * 2 + .05, 0, w);
+    // barra da camisa e rosto
+    { const bl = this.b[17], cai = clamp(-(x.vz || 0) / 520, 0, .32), q = Math.min(1, dt * 9 || 1); this.br = lerp(this.br || 0, vv * .2 - this.r[0][0] * .15, q); this.bi = lerp(this.bi || 0, cai + vv * .05, q); bl.rotation.set(this.br + w * 1.300, 0, w * 1.100); bl.scale.set(1 + this.bi, 1, 1 + this.bi * 1.300); }
+    this.rosto(dt, nome, x);
     // partes elásticas
     this.alo = lerp(this.alo, x.braco || 0, Math.min(1, dt * 26 || 1)); this.per = lerp(this.per, x.perna || 0, Math.min(1, dt * 9 || 1)); this.b[6].position.y = -15 - (x.lado > 0 || nome === 'balanca' ? this.alo : 0); this.b[4].position.y = -15 - (x.lado > 0 || nome === 'balanca' ? 0 : this.alo); { const q = 1 + Math.min(1, this.alo / 130) * .75; this.b[x.lado > 0 || nome === 'balanca' ? 6 : 4].scale.setScalar(q); this.b[x.lado > 0 || nome === 'balanca' ? 4 : 6].scale.setScalar(1); } this.b[8].position.y = this.b[10].position.y = -22 - this.per; this.b[0].position.y = this.hy + this.per;
+  }
+  // piscar, falar, franzir a testa e gritar
+  rosto(dt, nome, x) {
+    const t = G.t, gp = x.golpe, luta = gp || x.soco > 0 || /guarda|ginga|forte|brada|agarra|bate|preso/.test(nome); let fecha = 0, boca = 0, sobe = 0, bravo = 0;
+    if (luta) { bravo = 1; if (nome === 'brada') boca = 1.100; else if (gp && gp.n !== 'prep' || x.soco > 0) boca = .75; }
+    else if (nome === 'pula' || nome === 'balanca') { sobe = .8; boca = .5; } else if (nome === 'agito') { boca = .8; sobe = .6; } else if (nome === 'solta') { sobe = 1.300; boca = 1.200; } else if (nome === 'corre' || nome === 'raio') { bravo = .35; boca = .18; }
+    if (nome === 'dorme' || nome === 'lotus') { fecha = 1; if (nome === 'dorme') boca = .25 + Math.sin(t * 2) * .2; } if (nome === 'tonto') { fecha = .55; sobe = Math.sin(t * 6); boca = .5; } if (x.dor > .15) { fecha = 1; bravo = .8; boca = 1; }
+    if (x.fala || this.falaT > t) { boca = Math.max(boca, .22 + .55 * Math.abs(Math.sin(t * 9.300) * Math.sin(t * 5.700 + 1))); sobe += .4 * Math.sin(t * 2.300); }
+    if (!luta && !fecha) { if (this.pisca === undefined || t > this.pisca + .14) this.pisca = t + rnd(1.400, 5); if (t > this.pisca) fecha = 1; if (nome === 'parado' && Math.sin(t * .37 + this.kx) > .93) sobe += .7; }
+    const q = dt > 0 ? 1 - Math.exp(-dt * 26) : 1, r = this.ro || (this.ro = [0, 0, 0, 0]); [fecha, boca, sobe, bravo].forEach((v, i) => r[i] += (v - r[i]) * (i ? q : dt > 0 ? 1 - Math.exp(-dt * 45) : 1));
+    this.b[13].scale.y = r[0] < .06 ? .0001 : r[0]; this.b[14].scale.set(1 - r[1] * .12, r[1] < .05 ? .0001 : r[1], 1); const k = kCab(this.H); if (this.sy === undefined) this.sy = this.b[15].position.y; for (const [i, s] of [[15, 1], [16, -1]]) { this.b[i].position.y = this.sy + (r[2] * 6 - r[3] * 4) * k; this.b[i].rotation.z = s * (r[3] * .34 - r[2] * .1); }
   }
 }

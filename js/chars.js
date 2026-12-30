@@ -129,7 +129,8 @@ const HAIR = {
 function feicoes(c, H, o) {
   const id = H.id, sk = H.skin, hr = H.hair;
   const brow = hr.d;
-  if (id === 'felipe') { P(c, 'M-48,-24C-38,-31 -22,-30 -11,-24M48,-24C38,-31 22,-30 11,-24', null, brow, 6.5); }
+  if (o.semSob) { /* no boneco 3D a sobrancelha é uma peça que mexe */ }
+  else if (id === 'felipe') { P(c, 'M-48,-24C-38,-31 -22,-30 -11,-24M48,-24C38,-31 22,-30 11,-24', null, brow, 6.5); }
   else if (id === 'gustavo') { P(c, 'M-50,-22C-40,-31 -22,-30 -10,-22M50,-22C40,-31 22,-30 10,-22', null, brow, 8); }
   else if (id === 'julia') P(c, 'M-46,-15C-36,-22 -22,-22 -12,-17M46,-15C36,-22 22,-22 12,-17', null, '#4a3126', 5);
   else if (id === 'angelo') P(c, 'M-50,-24C-40,-32 -22,-30 -11,-24M50,-24C40,-32 22,-30 11,-24', null, '#b9b3aa', 7);
@@ -138,6 +139,7 @@ function feicoes(c, H, o) {
   else P(c, H.brave ? 'M-46,-24L-12,-14M46,-24L12,-14' : 'M-44,-20C-36,-26 -22,-25 -14,-20M44,-20C36,-26 22,-25 14,-20', null, H.browc || brow, 6);
   const ec = id === 'julia' ? '#6b4a2a' : id === 'giovana' ? '#3e2718' : H.eye || '#3a2417';
   eye(c, -29, ec, sk, o.blink, id === 'julia' || id === 'giovana'); eye(c, 29, ec, sk, o.blink, id === 'julia' || id === 'giovana');
+  if (o.semSob) for (const x of [-29, 29]) { c.lineWidth = 1; c.strokeStyle = '#0008'; c.beginPath(); c.arc(x, 0, 6.800, 0, TAU); c.stroke(); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; c.strokeStyle = i % 2 ? '#ffffff30' : '#00000030'; c.beginPath(); c.moveTo(x + Math.cos(a) * 3.800, Math.sin(a) * 3.800); c.lineTo(x + Math.cos(a) * 6.300, Math.sin(a) * 6.300); c.stroke(); } E(c, x - 2, 2.800, 1.100, 1.100, '#ffffffaa'); P(c, `M${x - 13},-1C${x - 7},-8 ${x + 7},-8 ${x + 13},-2C${x + 7},-5 ${x - 7},-5 ${x - 13},-1Z`, '#00000038'); }
   // nariz
   const ny = id === 'felipe' ? 39 : id === 'angelo' ? 36 : id === 'lelo' ? 38 : id === 'gustavo' ? 35 : id === 'giovana' ? 30 : 34, nw = id === 'angelo' || id === 'lelo' ? 15 : id === 'gustavo' ? 13 : id === 'felipe' ? 12 : 11;
   P(c, `M5,6C7,18 ${nw + 1},${ny - 12} ${nw},${ny - 5}C${nw - 2},${ny + 1} 4,${ny + 1} 0,${ny + 2}C-4,${ny + 1} ${-nw + 2},${ny + 1} ${-nw},${ny - 5}`, null, sk.s, 3.6);

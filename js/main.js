@@ -11,7 +11,7 @@ const Save = {
   data() { const P = G.p; let x = P.x, y = P.y; if (x > 7600) { const r = Object.values(ROOMS).find(r => P.x > r.x - 60 && P.x < r.x + r.w + 60); if (r) { x = r.door.x; y = r.door.y + 14; } } else if (P.veh && terrain(x, y) === 'sea') { x = 3525; y = 4100; } return { v: 2, char: P.char, x, y, hp: P.hp, coins: G.coins, bag: G.bag, own: G.own, done: G.done, un: G.un, gold: G.gold, outfits: G.outfits, hora: G.hora }; },
   put() { if (!G.on || !G.p) return; this.wr(this.K, JSON.stringify(this.data())); },
   get() { try { const d = JSON.parse(this.rd(this.K) || this.mem); if (!d) return; for (const k of ['coins', 'bag', 'own', 'done', 'un', 'gold', 'hora', 'char']) if (d[k] !== undefined) G[k] = d[k]; if (!CHARS[G.char]) G.char = 'gustavo'; for (const id of ORDER) { const o = (d.outfits || {})[id] || {}; for (const s in G.outfits[id]) if (CLOTHES[s][o[s]]) G.outfits[id][s] = o[s]; if (id === 'lelo' && o.cap === 'caqui' && d.v < 2) G.outfits[id].cap = 'nada'; } G.load = d; } catch (e) { console.warn('save', e); } },
-  wipe() { try { localStorage.removeItem(this.K); } catch (e) {} this.mem = null; }, opts() { this.wr(this.K + '-o', JSON.stringify({ on: Snd.on, music: Snd.music, graf: G.graf, leve: G.lowRes })); }, lopts() { try { const o = JSON.parse(this.rd(this.K + '-o')); if (o) { Snd.on = o.on; Snd.music = o.music; if (o.graf) G.graf = o.graf; if (o.leve && G.graf !== 'bonito') G.lowRes = o.leve; } } catch (e) {} }
+  wipe() { try { localStorage.removeItem(this.K); } catch (e) {} this.mem = null; }, opts() { this.wr(this.K + '-o', JSON.stringify({ on: Snd.on, music: Snd.music, graf: G.graf, leve: G.lowRes, fps: Desemp.ver, clima: Clima.modo, bt: Botoes.dados() })); }, lopts() { try { const o = JSON.parse(this.rd(this.K + '-o')); if (o) { Snd.on = o.on; Snd.music = o.music; if (o.graf) G.graf = o.graf; if (o.leve && G.graf !== 'bonito') G.lowRes = o.leve; Desemp.ver = o.fps ? 1 : 0; Clima.modo = o.clima || 'auto'; Botoes.le(o.bt); } } catch (e) {} }
 };
 
 /* ---------- efeitos ---------- */
@@ -19,7 +19,7 @@ let _tt; function toast(t, ms = 2800) { const e = $('#toast'); e.textContent = t
 const tremer = (ms, a) => { if (!(Motor.tremT > 0) || a > Motor.tremor) Motor.tremor = a; Motor.tremT = Math.max(Motor.tremT || 0, ms / 1000); };
 // balões de fala: HTML preso à posição 3D
 const bub = []; function say(o, t) {
-  if (!G.on || G.semTela) return; if (o !== G.p && o.x !== undefined && (dist(o.x, o.y, G.p.x, G.p.y) > 700 || !Motor.ve(o.x, o.y, 20))) return; let b = bub.find(b => b.o === o); if (!b) { if (bub.length > 4) bub.shift().e.remove(); const e = document.createElement('p'); $('#fal').appendChild(e); b = { o, e }; bub.push(b); } b.e.textContent = t; b.t = 1.600 + t.length * .045; b.w = 0; }
+  if (!G.on || G.semTela) return; if (o !== G.p && o.x !== undefined && (dist(o.x, o.y, G.p.x, G.p.y) > 700 || !Motor.ve(o.x, o.y, 20))) return; let b = bub.find(b => b.o === o); if (!b) { if (bub.length > 4) bub.shift().e.remove(); const e = document.createElement('p'); $('#fal').appendChild(e); b = { o, e }; bub.push(b); } b.e.textContent = t; b.t = 1.600 + t.length * .045; if (o.at) o.at.falaT = G.t + b.t * .7; b.w = 0; }
 function updBub(dt) { for (let i = bub.length - 1; i >= 0; i--) { const b = bub[i], o = b.o; b.t -= dt; if (b.t < 0 || o.dead) { b.e.remove(); bub.splice(i, 1); continue; } const P = G.p, z = o === P ? (P.yv || 0) + (P.veh ? 58 : 74 * EP * escSala(P.x) * P.crs) + (P.mode === 'estica' ? P.z * .2 : 0) : (o.z || 0) + (o.V ? 46 : (o.alt || 48) + 8), q = Motor.proj(o.x, o.y, z); if (!q.f) { b.e.style.opacity = 0; continue; } const m = 96, x = clamp(q.x, m, innerWidth - m), y = clamp(q.y, 100, innerHeight - 20); b.e.style.opacity = 1; b.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; } }
 const hexn = c => typeof c === 'string' ? parseInt(c.slice(1, 7), 16) : c;
 // partícula que nasce, anima e some
@@ -45,23 +45,23 @@ const Jogo = {
   cria() {
     Motor.init(); G.sc = { cena: Motor.cena, time: { delayedCall: (t, f) => Motor.tm.push({ t, f }) } }; constroiCidade();
     const m = mkCanvas(900, 675), c = m.getContext('2d'); R(c, 0, 0, 900, 675, '#2f9fc4'); c.scale(1 / 8, 1 / 8); paintGround(c, 0, 0, 7200, 5400, 1); for (const p of PROPS) if (p.t === 'arvore' || p.t === 'palm' || p.t === 'arvrua') E(c, p.x, p.y, 34, 32, '#3f8a3c'); for (const b of BLD) { R(c, b.x - 6, b.y - 6, b.w + 12, b.d + 12, '#4a3a44'); R(c, b.x, b.y, b.w, b.d, b.room ? '#ffb84a' : shade(b.c || '#b5653f', .1)); } G.mapCv = m;
-    for (const [i, h] of HIDDEN.entries()) this.golds.push({ i, x: h[0], y: h[1], z: h[2] }); this.nivel(G.graf === 'leve' ? 2 : G.graf === 'bonito' ? 0 : G.lowRes);
+    for (const [i, h] of HIDDEN.entries()) this.golds.push({ i, x: h[0], y: h[1], z: h[2] }); this.nivel(G.graf === 'auto' ? G.lowRes : { leve: 2, medio: 1, bonito: 0 }[G.graf]); if (Desemp.ver) Desemp.liga(1);
   },
-  nivel(n) { G.lowRes = n; G.maxNpc = [22, 15, 9][n]; G.maxCars = [10, 7, 5][n]; Motor.sol.castShadow = n < 2; if (n < 2) Motor.sombra(n ? 512 : 1024, n ? 330 : 460); Motor.cam.far = [6200, 5000, 3400][n]; Motor.tam(); },
+  nivel(n) { G.lowRes = n; G.maxNpc = [22, 15, 9][n]; G.maxCars = [10, 7, 5][n]; Motor.sol.castShadow = n < 2; if (n < 2) Motor.sombra(n ? 512 : 1024, n ? 330 : 460); Motor.cam.far = [6200, 5000, 3400][n]; Brilho.q.value = n ? 0 : 1; relevo(n === 0); Motor.tam(); },
   begin() {
     const P = G.p = newPlayer(G.char), L = G.load; if (L && L.x) { P.x = L.x; P.y = L.y; P.hp = L.hp || 100; } if (inLocked(P.x, P.y) || blocked(P.x, P.y, 8) && !floorAt(P.x, P.y, 0)) { P.x = 2560; P.y = 3640; } Abertura.fim(); loadPlayerSheet(); portao(); this.golds = this.golds.filter(g => !G.gold[g.i]); for (const g of this.golds) g.im = fig('ic_ouro', g.x, g.y, g.z + 26, 30); G.on = 1; G.pause = 0; G.snap = 1; G.boot = 1; Motor.yaw = 0; Motor.tremT = 0; $('#hud').hidden = false; UI.hudChar(); UI.veh(); Motor.camera(.016); for (let i = 0; i < 20; i++) { G.npT = G.trT = -1; updNpcs(0); updTraffic(0); } atualizaCidade(.016, 1); G.boot = 0;
     if (!L) UI.talk([[P.char, 'Porto Caju, 30 de dezembro. Quarenta graus, brisa zero e seis amigos sem protetor.'], [P.char, 'A Dona Cida estava chamando a gente ali no quiosque. Bora lá?']]).then(() => toast('Arraste no lado esquerdo para andar e no direito para girar a câmera. A luz amarela é uma missão.', 6500));
   },
   passo(ms) {
-    let dt = Math.min(ms / 1000, .04); const dr = dt; if (!G.on) { if (!G.semTela) Abertura.quadro(dt); return; } const I = G.I, k = I.k; let x = I.tx, y = I.ty, m = I.tm; const kx = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), ky = (k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0); if (kx || ky) { const l = Math.hypot(kx, ky); x = kx / l; y = ky / l; m = 1; } if (G.busy) x = y = m = 0;
+    let dt = Math.min(ms / 1000, .04); const dr = dt; Pad.quadro(dr); if (!G.on) { if (!G.semTela) Abertura.quadro(dt); return; } const I = G.I, k = I.k; let x = I.tx, y = I.ty, m = I.tm; const kx = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), ky = (k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0); if (kx || ky) { const l = Math.hypot(kx, ky); x = kx / l; y = ky / l; m = 1; } else if (I.gm > 0) { x = I.gx; y = I.gy; m = I.gm; } if (G.busy) x = y = m = 0;
     // o joystick acompanha a câmera
-    if (I.abs) { I.x = x; I.y = y; } else { const c = Math.cos(Motor.yaw), s = Math.sin(Motor.yaw); I.x = c * x - s * y; I.y = s * x + c * y; } I.m = m; I.run = I.runT || k.shift; const P = G.p; if (!G.pause) { if (G.trava > 0) { G.trava -= dr; dt *= .06; } else if (G.lento > 0) { G.lento -= dr; dt *= .38; } }
+    if (I.abs) { I.x = x; I.y = y; } else { const c = Math.cos(Motor.yaw), s = Math.sin(Motor.yaw); I.x = c * x - s * y; I.y = s * x + c * y; } I.m = m; I.run = I.runT || k.shift || I.gr; const P = G.p; if (!G.pause) { if (G.trava > 0) { G.trava -= dr; dt *= .06; } else if (G.lento > 0) { G.lento -= dr; dt *= G.lentoK || .38; } Impacto.upd(dr); }
     if (!G.pause) {
-      G.t += dt; if (!M.S || !M.S.s.noite) G.hora = (G.hora + dt / 26) % 24; if (!G.busy || P.mode !== 'foot' || P.z > 0) updPlayer(dt); else { P.vx = P.vy = 0; if (P.veh) P.veh.v = 0; updPlayer(dt); } updTraffic(dt); updNpcs(dt); updShots(dt); Luta.upd(dt); Procurado.upd(dt); Barras.upd(); M.upd(dt); Ev.upd(dt); this.extras(dt); UI.hud(dt); G.view = Math.max(0, G.view - dt); this.sv += dt; if (this.sv > 12) { this.sv = 0; Save.put(); }
+      G.t += dt; if (!M.S || !M.S.s.noite) G.hora = (G.hora + dt / 26) % 24; if (!G.busy || P.mode !== 'foot' || P.z > 0) updPlayer(dt); else { P.vx = P.vy = 0; if (P.veh) P.veh.v = 0; updPlayer(dt); } updTraffic(dt); updNpcs(dt); updShots(dt); Luta.upd(dt); Procurado.upd(dt); Barras.upd(); M.upd(dt); Ev.upd(dt); Clima.upd(dt); Impacto.partes(dt); this.extras(dt); UI.hud(dt); G.view = Math.max(0, G.view - dt); this.sv += dt; if (this.sv > 12) { this.sv = 0; Save.put(); }
     }
     if (G.semTela) { Motor.tempo(dt); if (Math.random() < .2) Motor.camera(dt * 5); G.snap = 0; return; }
     if (G.pause && !G.redes) return; G.redes = 0; Motor.tempo(G.pause ? 0 : dt); Motor.camera(dt); Motor.luz(dt); atualizaCidade(dt, G.snap); updBub(dt); Motor.desenha(); G.snap = 0;
-    if (!G.pause && ms < 200 && G.graf === 'auto') { this.fps = lerp(this.fps, 1000 / Math.max(ms, 1), .03); if (this.fps < 34) this.slow += dt; else this.slow = Math.max(0, this.slow - dt); if (this.slow > 4 && G.lowRes < 2) { this.slow = 0; this.fps = 45; this.nivel(G.lowRes + 1); Save.opts(); } }
+    if (!G.pause) Desemp.quadro(ms);
   },
   extras(dt) {
     const P = G.p;
@@ -104,7 +104,7 @@ function bootGame() {
   try { Jogo.cria(); } catch (e) { console.error(e); diz('Este navegador não conseguiu abrir o 3D. Tente pelo Safari ou Chrome atualizado.'); return; }
   let ult = 0, ativo = 1; G.game = { loop: { sleep() { ativo = 0; }, wake() { ativo = 1; }, get actualFps() { return Jogo.fps; } }, step(t, ms) { Jogo.passo(ms); } };
   const quadro = t => { requestAnimationFrame(quadro); if (!ativo) return; const ms = t - ult; if (ms < 12 && ult) return; ult = t; Jogo.passo(Math.min(ms || 16, 400)); }; requestAnimationFrame(quadro);
-  $('#boot').remove(); UI.title(); let rt; const rs = () => { clearTimeout(rt); rt = setTimeout(() => { Motor.tam(); G.redes = 1; if (G.on) G.snap = 1; }, 120); }; addEventListener('resize', rs); addEventListener('orientationchange', rs);
+  $('#boot').remove(); UI.title(); let rt; const rs = () => { clearTimeout(rt); rt = setTimeout(() => { Motor.tam(); Botoes.aplica(); G.redes = 1; if (G.on) G.snap = 1; }, 120); }; addEventListener('resize', rs); addEventListener('orientationchange', rs);
 }
 Promise.race([Promise.all([document.fonts.load('20px Lilita'), document.fonts.load('700 16px Baloo')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => setTimeout(bootGame, 30));
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
