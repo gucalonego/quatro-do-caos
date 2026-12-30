@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Os Quatro do Caos</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Os Quatro do Caos">
+<meta property="og:description" content="Jogo de mundo aberto em 3D para jogar no celular. Escolha um herói e apronte em Porto Caju.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gucalonego.github.io/quatro-do-caos/">
+<meta property="og:image" content="https://gucalonego.github.io/quatro-do-caos/img/icone-512.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#231a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="icon" href="img/icone-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="touch"></div>
+<div id="ui"></div>
+<div id="boot"><b>Os Quatro do Caos</b><span>Passando protetor solar...</span></div>
+<script>
+addEventListener('error', function (e) {
+  if (!e.target || e.target.tagName !== 'SCRIPT') return;
+  window.falhou = 1; var b = document.getElementById('boot'); if (!b) return;
+  b.querySelector('span').textContent = 'A internet caiu no meio do caminho. Toque para tentar de novo.';
+  b.style.pointerEvents = 'auto'; b.onclick = function () { location.reload(); };
+}, true);
+</script>
+<script src="lib/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/art.js"></script>
+<script src="js/map.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/malha.js"></script>
+<script src="js/figuras.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/cidade3d.js"></script>
+<script src="js/corpo.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/luta.js"></script>
+<script src="js/player.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
