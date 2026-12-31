@@ -4,83 +4,11 @@
 <meta charset="utf-8">
 <title>Os Calônegos</title>
 <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:title" content="Os Calônegos">
-<meta property="og:description" content="Corrida sem fim em 3D para jogar no celular. Escolha um personagem e fuja do guarda.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://gucalonego.github.io/quatro-do-caos/">
-<meta property="og:image" content="https://gucalonego.github.io/quatro-do-caos/img/icone-512.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Corrida sem fim por Porto Caju com Felipe, Gustavo, Júlia, Giovana, Ângelo e Lelo.">
-<meta name="theme-color" content="#0f3b57">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Os Calônegos">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="img/icone-192.png">
-<link rel="icon" href="img/icone-192.png">
-<link rel="stylesheet" href="css/style.css?v=1">
+<meta property="og:image" content="https://gucalonego.github.io/quatro-do-caos/calonegos/img/icone-512.png">
+<meta http-equiv="refresh" content="0;url=calonegos/">
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#0f3b57;font:700 22px system-ui}a{color:#ffc21a}</style>
 </head>
-<body>
-<div id="game"></div>
-
-<section id="hud" hidden>
-  <button id="bpausa" class="red" aria-label="Pausar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.500"/><rect x="14" y="4" width="5" height="16" rx="1.500"/></svg></button>
-  <div class="placar"><div><b id="mlt">x1</b><strong id="pts">000000</strong></div><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc53a" stroke="#a86a00" stroke-width="2"/></svg><i id="mds">0</i></span></div>
-  <div class="efs"><div id="ef_poder" class="ef" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg><u><s></s></u></div><div id="ef_ima" class="ef" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0Z"/></svg><u><s></s></u></div><div id="ef_boia" class="ef" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" fill-rule="evenodd"/></svg><u><s></s></u></div><div id="ef_dobro" class="ef" hidden><b>2x</b><u><s></s></u></div><div id="ef_mola" class="ef" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 21h12M7 17l10-3M7 13l10-3M7 9l10-3M6 3h12" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg><u><s></s></u></div></div>
-  <p id="dica" hidden></p><b id="conta" hidden></b>
-</section>
-<p id="aviso" role="status"></p>
-
-<section id="casa" class="tela" hidden>
-  <header><h1><small>Os</small>Calônegos</h1><div class="chips"><span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc53a" stroke="#a86a00" stroke-width="2"/></svg><i data-saldo>0</i></span><span class="chip esc">Recorde <i id="recorde">0</i></span></div></header>
-  <button id="esqh" class="lado" aria-label="Personagem anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="dirh" class="lado" aria-label="Próximo personagem"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="pe">
-    <div class="quem"><h2 id="hnome"></h2><p id="htit"></p><p id="hpod"></p></div>
-    <div id="fila" role="group" aria-label="Escolha o personagem"></div>
-    <button id="bcorre">Correr</button>
-    <nav><button data-abre="loja"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3 2 7l3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z"/></svg><span>Roupas</span></button><button data-abre="tarefas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16v18H4zM8 8l2 2 4-4M8 15l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tarefas <i id="ntar">0/3</i></span></button><button data-abre="recs"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h4v3a5 5 0 0 1-5 5 5 5 0 0 1-3 2v3h4v3H7v-3h4v-3a5 5 0 0 1-3-2 5 5 0 0 1-5-5V5h4zM5 7v1a3 3 0 0 0 2 3V7zm14 0h-2v4a3 3 0 0 0 2-3z"/></svg><span>Recordes</span></button><button data-abre="opc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2h4l.6 2.600 2 .9L19 4l2.600 2.800-1.400 2.300.8 2L23 12l-.3 3.800-2.500.7-1 1.900 1.100 2.400-3.300 1.900-1.900-1.700-2.200.2L11.300 23l-3.700-1 .1-2.600-1.700-1.300-2.500.6L1.700 15.300l1.900-1.700-.1-2.200L1.500 9.700 3.300 6.400l2.500.6 1.600-1.400z M12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600Z" fill-rule="evenodd"/></svg><span>Opções</span></button></nav>
-  </div>
-  <i id="multi" hidden></i>
-</section>
-
-<section id="loja" class="tela folha-b" hidden><div class="folha"><div class="tp"><h2>Roupas</h2><span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc53a" stroke="#a86a00" stroke-width="2"/></svg><i data-saldo>0</i></span><button class="fecha" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div><div id="abas" role="group" aria-label="Tipo de roupa"></div><div id="grade"></div><button id="compra" class="am" hidden></button></div></section>
-
-<section id="tarefas" class="tela folha-c" hidden><div class="folha"><div class="tp"><h2>Tarefas</h2><button class="fecha" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div><p>Seu multiplicador é <b id="tmul">x1</b>. Complete as três e ele sobe mais um.</p><ul class="tl"></ul><h3>Letras da pista</h3><p>Junte o nome da família e ganhe 500 moedas.</p><div id="lets"></div></div></section>
-
-<section id="recs" class="tela folha-c" hidden><div class="folha"><div class="tp"><h2>Recordes</h2><button class="fecha" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div><ol id="reclist"></ol><p id="tots"></p></div></section>
-
-<section id="opc" class="tela folha-c" hidden><div class="folha"><div class="tp"><h2>Opções</h2><button class="fecha" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div>
-  <div class="ln"><span>Efeitos sonoros</span><button id="osom" class="cx"></button></div><div class="ln"><span>Música</span><button id="omus" class="cx"></button></div>
-  <div class="ln col"><span>Gráficos</span><div id="ograf" role="group"><button data-g="auto">Automático</button><button data-g="bonito">Bonito</button><button data-g="medio">Médio</button><button data-g="leve">Leve</button></div></div>
-  <h3>Como jogar</h3><ul class="cm"><li><b>Para os lados</b> troca de faixa</li><li><b>Para cima</b> pula barreira e caixa</li><li><b>Para baixo</b> rola por baixo de cancela e varal. No ar, desce rápido</li><li><b>Rampa</b> leva para o teto dos ônibus</li><li><b>Raio dourado</b> solta o poder do personagem</li></ul><p>Todo poder dura 8 segundos e vale os mesmos pontos com qualquer personagem. Tropeçou uma vez, o guarda chega perto. Tropeçou de novo, ele te pega.</p>
-  <button id="oapaga" class="fr">Apagar meu progresso</button></div></section>
-
-<section id="pausa" class="tela folha-c" hidden><div class="folha"><div class="tp"><h2>Pausa</h2></div><ul class="tl"></ul><button id="pvolta" class="am">Voltar a correr</button><button id="psai" class="fr">Encerrar corrida</button></div></section>
-
-<section id="cont" class="tela folha-c" hidden><div class="folha cen"><h2>Continuar?</h2><p>Você está com <b id="cpts">0</b> pontos.</p><u class="tempo"><s id="cbar"></s></u><button id="csim" class="am">Continuar por <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc53a" stroke="#a86a00" stroke-width="2"/></svg><span id="cprec">60</span></button><button id="cnao" class="fr">Encerrar</button></div></section>
-
-<section id="fim" class="tela folha-c" hidden><div class="folha cen"><canvas id="fcara" width="220" height="220"></canvas><h2 id="ftit"></h2><strong id="fpts">0</strong><div class="tres"><span>Distância<b id="fd"></b></span><span>Moedas<b id="fm"></b></span><span>Recorde<b id="fb"></b></span></div><ul class="tl"></ul><button id="fdnovo" class="am">Correr de novo</button><button id="fcasa" class="fr">Trocar personagem</button></div></section>
-
-<p id="toast" role="status"></p>
-<div id="carga"><h1><small>Os</small>Calônegos</h1><p>Aquecendo os chinelos</p><div id="cbarra"><s></s></div></div>
-<script src="lib/three.min.js?v=1"></script>
-<script src="js/util.js?v=1"></script>
-<script src="js/data.js?v=1"></script>
-<script src="js/audio.js?v=1"></script>
-<script src="js/malha.js?v=1"></script>
-<script src="js/estado.js?v=1"></script>
-<script src="js/chars.js?v=1"></script>
-<script src="js/figuras.js?v=1"></script>
-<script src="js/corpo.js?v=1"></script>
-<script src="js/motor.js?v=1"></script>
-<script src="js/texturas.js?v=1"></script>
-<script src="js/veiculos.js?v=1"></script>
-<script src="js/gente.js?v=1"></script>
-<script src="js/cena.js?v=1"></script>
-<script src="js/objetos.js?v=1"></script>
-<script src="js/corrida.js?v=1"></script>
-<script src="js/telas.js?v=1"></script>
-<script src="js/main.js?v=1"></script>
-</body>
+<body><a href="calonegos/">Jogar Os Calônegos</a><script>location.replace("calonegos/")</script></body>
 </html>
