@@ -1,0 +1,31 @@
+// Ranking na nuvem (Supabase, plano grátis). A chave abaixo é a pública: ela só alcança as três funções ranking_*.
+const Rank = {
+  U: 'https://povmjnhhfeeaaynbkmzj.supabase.co/rest/v1/rpc/', C: 'sb_publishable_1H9l_AnXk51e1wxmhTDMxg_4Ro1VwUM', K: 'os-calonegos-ranking', eu: null, fila: [], aba: 'semana', guarda: {},
+  ini() { try { const d = JSON.parse(Save.rd(this.K)); if (d) { this.eu = d.eu || null; this.fila = Array.isArray(d.fila) ? d.fila : []; } } catch (e) {} addEventListener('online', () => this.envia()); setTimeout(() => this.envia(), 1500); },
+  put() { Save.wr(this.K, JSON.stringify({ eu: this.eu, fila: this.fila })); },
+  chama(f, o) { return new Promise((ok, no) => { const x = new XMLHttpRequest(), nao = () => no(new Error('rede')); x.open('POST', this.U + f); x.timeout = 12000; x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('apikey', this.C); x.onerror = x.ontimeout = nao; x.onload = () => { if (x.status < 200 || x.status > 299) return nao(); try { ok(JSON.parse(x.responseText)); } catch (e) { nao(); } }; try { x.send(JSON.stringify(o)); } catch (e) { nao(); } }); },
+  // guarda a corrida e envia; sem internet ela espera no aparelho (só a melhor)
+  corrida(p, m, s, c) { this.pos = null; if (p >= 20) { if (!this.fila.length || p > this.fila[0].p) this.fila = [{ p, m, s, c }]; if (this.eu) this.put(); } return this.envia(); },
+  envia() {
+    const r = this.fila[0]; if (!this.eu || !r || this.indo) return Promise.resolve(); this.indo = 1; const eu = this.eu;
+    return this.chama('ranking_enviar', { p_ficha: eu.f, p_personagem: r.c, p_pontos: r.p, p_metros: r.m, p_segundos: r.s }).then(q => { this.indo = 0; if (this.eu !== eu) return; if (q.ok) this.pos = q; else if (q.erro === 'ficha') this.eu = null; const mais = this.fila[0] && this.fila[0].p > r.p; if (!mais && q.erro !== 'ficha') this.fila = []; this.put(); this.guarda = {}; this.linha(); if (Telas.at === 'recs') this.mostra(); if (mais && this.eu) return this.envia(); }, () => { this.indo = 0; this.falhou = 1; this.linha(); });
+  },
+  // linha do resultado da corrida
+  linha() { const e = $('#frank'); if (!e) return; e.textContent = !this.eu ? 'Entrar no ranking da turma' : this.pos ? `Você está em ${this.pos.semana}º na semana e ${this.pos.geral}º no geral` : this.fila.length ? this.indo ? 'Enviando para o ranking' : 'Sem internet. A corrida vai para o ranking depois' : 'Ver o ranking da turma'; },
+  ERR: { apelido: 'O apelido precisa de 2 a 14 letras ou números.', senha_formato: 'A senha são 4 números.', em_uso: 'Esse apelido já existe e a senha não bate. Escolha outro apelido ou acerte a senha.', espere: 'Muitas tentativas. Espere 15 minutos e tente de novo.', rede: 'Não deu para falar com o ranking. Confira a internet e tente de novo.' },
+  entra() {
+    const n = $('#rnome').value.trim(), s = $('#rsenha').value.trim(), er = t => { $('#rerro').textContent = t; }, b = $('#rentra'); if (b.disabled) return; if (n.length < 2) return er(this.ERR.apelido); if (!/^\d{4}$/.test(s)) return er(this.ERR.senha_formato); er(''); b.disabled = true; b.textContent = 'Entrando';
+    const fim = () => { b.disabled = false; b.textContent = 'Entrar no ranking'; };
+    this.chama('ranking_entrar', { p_apelido: n, p_senha: s, p_personagem: G.char }).then(q => { fim(); if (!q.ok) return er(this.ERR[q.erro] || this.ERR.rede); document.activeElement && document.activeElement.blur(); this.eu = { f: q.ficha, n: q.apelido }; this.guarda = {}; $('#rsenha').value = ''; const w = new Date(); w.setHours(0, 0, 0, 0); w.setDate(w.getDate() - (w.getDay() + 6) % 7); const r = G.rec[0]; if (q.novo && r && r.t >= +w && !(this.fila[0] && this.fila[0].p >= r.p)) this.fila = [{ p: r.p, m: r.d, s: Math.min(14400, Math.ceil(r.d / 30) + 5), c: r.c }]; this.put(); Snd.play('win'); toast(q.novo ? `Pronto, ${q.apelido}! Você já está no ranking.` : `Olá de novo, ${q.apelido}!`); this.mostra(); this.envia(); }, () => { fim(); er(this.ERR.rede); });
+  },
+  sai() { this.eu = null; this.fila = []; this.pos = null; this.guarda = {}; this.put(); this.mostra(); },
+  mostra(aba) {
+    if (aba) this.aba = aba; const a = this.aba, meus = a === 'meus'; for (const b of $$('#rabas button')) b.setAttribute('aria-pressed', b.dataset.r === a); $('#rform').hidden = meus || !!this.eu; $('#reu').hidden = meus || !this.eu; $('#tots').hidden = !meus; if (this.eu) $('#rquem').textContent = this.eu.n; $('#rexp').hidden = a !== 'semana'; const L = $('#reclist');
+    if (meus) return this.lista(G.rec.map((r, i) => ({ pos: i + 1, n: CHARS[r.c] ? CHARS[r.c].nome : '', c: r.c, p: r.p, m: r.d })), 'Nenhuma corrida ainda. A primeira já vira recorde.');
+    const v = this.guarda[a]; if (v) this.pinta(v); else L.innerHTML = '<li class="vz">Buscando o ranking</li>'; const n = this.ped = (this.ped || 0) + 1;
+    this.chama('ranking_ver', { p_semana: a === 'semana', p_ficha: this.eu ? this.eu.f : null }).then(q => { this.guarda[a] = q; if (n === this.ped && this.aba === a) this.pinta(q); }, () => { if (n !== this.ped || this.aba !== a || v) return; L.innerHTML = `<li class="vz">${this.ERR.rede}</li>`; });
+  },
+  pinta(q) { this.lista(q, this.aba === 'semana' ? 'Ninguém correu nesta semana ainda. Seja o primeiro.' : 'O ranking está vazio. Seja o primeiro.'); },
+  lista(l, vazio) { const L = $('#reclist'); L.innerHTML = l.length ? l.map(r => `<li class="${r.eu ? 'eu' : ''} p${r.pos}"><b>${r.pos}</b><canvas width="96" height="96" data-r="${esc(r.c)}"></canvas><span><em>${esc(r.n)}</em>${num(r.m)} m</span><strong>${num(r.p)}</strong></li>`).join('') : `<li class="vz">${vazio}</li>`; for (const c of $$('#reclist canvas')) { const k = c.dataset.r; if (CHARS[k]) drawPortrait(c, CHARS[k], this.aba === 'meus' ? G.outfits[k] : CHARS[k].outfit, { cy: .47 }); } },
+  liga() { for (const b of $$('#rabas button')) b.onclick = () => { Snd.play('ui'); this.mostra(b.dataset.r); }; $('#rform').onsubmit = e => { e.preventDefault(); this.entra(); }; $('#rsai').onclick = () => { Snd.play('ui'); this.sai(); }; $('#frank').onclick = () => { Telas.casa(); Telas.abre('recs'); this.mostra('semana'); }; for (const i of $$('#rform input')) i.addEventListener('blur', () => setTimeout(() => scrollTo(0, 0), 60)); }
+};

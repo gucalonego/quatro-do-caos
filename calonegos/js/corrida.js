@@ -5,7 +5,7 @@ const velBase = t => 340 + 420 * (1 - Math.exp(-t / 95)), dificil = t => clamp(t
 
 /* ---------- gerador: sempre deixa um caminho possível ---------- */
 const Gera = {
-  ini(D) { this.c = D + 760; this.s = 1; this.r = [0, 0, 0]; const v = 340; this.pw = D + v * 9; this.it = D + v * 16; this.lt = D + v * 20; this.n = 0; },
+  ini(D) { this.c = D + 760; this.s = 1; this.r = [0, 0, 0]; const v = 340; this.pw = D + v * 14; this.it = D + v * 24; this.lt = D + v * 34; this.n = 0; },
   obs(k, l, d, x = {}) { const T = OBST[k], o = { k, T, l, x: (l - 1) * FX, d, L: T.L, h0: T.h0, h1: T.h1, m: null, dx: 0, y: 0, ...x }; Cor.obs.push(o); return o; },
   moeda(x, y, d) { Cor.moe.push({ x, y, d }); }, trilha(l0, l1, d0, d1, y = 0) { const n = Math.max(1, Math.round((d1 - d0) / 36)); for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0, q = t * t * (3 - 2 * t); this.moeda((lerp(l0, l1, q) - 1) * FX, 14 + y, lerp(d0, d1, t)); } }, arco(l, d, v) { const w = v * .5; for (let i = 0; i < 5; i++) { const t = i / 4 * 2 - 1; this.moeda((l - 1) * FX, 16 + 50 * (1 - t * t), d + t * w * .5); } },
   item(k, l, d, y = 0, x) { Cor.itens.push({ k, x: (l - 1) * FX, y: 25 + y, d, m: null, ...x }); }, livre(l) { return this.r[l] < this.c; },
@@ -15,7 +15,7 @@ const Gera = {
       const z = (Pista.em(Math.min(this.c, Pista.prox - 1)) || {}).k || 'orla', g = Math.max(215, v * lerp(.95, .66, dif)), c0 = this.c, s0 = this.s, q = Math.random(), n = this.n++; let fim;
       if (n < 2) fim = this.simples(z, v, n); else if (q < .36) fim = this.fila(z, v, dif); else if (q < .72) fim = this.corredor(z, v, dif, g); else if (q < .90) fim = this.contra(z, v, dif, g); else fim = this.respiro(v);
       const a = fim, b = fim + g; this.c = b; const op = [s0 - 1, s0, s0 + 1].filter(l => l >= 0 && l < 3 && this.r[l] < b); this.s = op.length ? pick(op) : s0; const meio = a + g * .52, l = this.s;
-      if (this.pw < b) { this.item('poder', pick([s0, l]), meio); this.pw = b + v * rnd(14, 20); } else if (this.lt < b) { const L = Letras.falta(); if (L) this.item('letra', l, meio, 0, { L }); this.lt = b + v * rnd(18, 28); } else if (this.it < b) { this.item(pick(['ima', 'ima', 'boia', 'boia', 'dobro', 'dobro', 'mola', 'mola', 'caixa']), l, meio); this.it = b + v * rnd(8, 13); } else if (Math.random() < .6) this.trilha(s0, l, a + g * .18, b - g * .3);
+      if (this.pw < b) { this.item('poder', pick([s0, l]), meio); this.pw = b + v * rnd(40, 52); } else if (this.lt < b) { const L = Letras.falta(); if (L) this.item('letra', l, meio, 0, { L }); this.lt = b + v * rnd(30, 42); } else if (this.it < b) { this.item(pick(['ima', 'ima', 'boia', 'boia', 'dobro', 'dobro', 'mola', 'mola', 'caixa']), l, meio); this.it = b + v * rnd(18, 26); } else if (Math.random() < .6) this.trilha(s0, l, a + g * .18, b - g * .3);
     }
   },
   simples(z, v, n) { const d = this.c; this.obs(n ? this.alta(z) : this.baixa(z), 1, d); if (n) this.trilha(1, 1, d - 70, d + 80); else this.arco(1, d + 8, v); this.trilha(0, 0, d - 60, d + 120); return d + 30; },

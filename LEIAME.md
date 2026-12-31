@@ -7,7 +7,8 @@ Corrida sem fim em 3D, feita para celular. Abra `index.html` em qualquer servido
 - `js/cena.js`: bairros (`BAIRRO`), prédios e o caminho reciclado.
 - `js/texturas.js` e `js/motor.js`: materiais, luz, céu, mar e efeitos da imagem.
 - `js/corpo.js`, `chars.js`, `data.js`: bonecos, rostos e roupas.
-- `js/telas.js`: telas, tarefas (`LISTAS`), loja e recordes.
+- `js/telas.js`: telas, tarefas (`LISTAS`), loja.
+- `js/ranking.js`: ranking na nuvem (projeto `calonegos-ranking` no Supabase; o SQL está nas migrações desse projeto).
 - `js/main.js`: câmera, comandos e laço do jogo.
 - A cada versão nova, troque `V` em `sw.js`.
 
