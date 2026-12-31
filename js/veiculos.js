@@ -1,4 +1,4 @@
-// Veículos: modelos 3D gerados por código, física e trânsito.
+// Modelos de veículos gerados por código. Frente para +x.
 const VEH = {
   fusca: { n: 'Fusquinha', L: 88, W: 46, max: 330, acc: 330, turn: 3.1, k: 'car', c: ['#5a8fd0', '#f4b942', '#8cc6a4'] },
   sedan: { n: 'Sedan de firma', L: 104, W: 48, max: 390, acc: 380, turn: 2.9, k: 'car', c: ['#d9dde2', '#8a2f3a', '#3b5a78', '#4a4f5a'] },
@@ -20,11 +20,6 @@ const VEH = {
   jet: { n: 'Jet ski', L: 78, W: 28, max: 560, acc: 460, turn: 3.2, k: 'boat', c: ['#f4b942', '#e5638a'] },
   pesqueiro: { n: 'Barco de pesca', L: 150, W: 62, max: 250, acc: 160, turn: 1.6, k: 'boat', c: ['#2f86a8'] }
 };
-// medidas de jogo: o desenho usa VEH e é reduzido por EV
-const VES = {}; for (const k in VEH) VES[k] = { ...VEH[k], L: VEH[k].L * EV, W: VEH[k].W * EV };
-const TRAFFIC = ['fusca', 'sedan', 'hatch', 'kombi', 'pickup', 'taxi', 'hatch', 'fusca', 'moto', 'sedan', 'hatch', 'onibus', 'caminhao', 'taxi', 'moto', 'buggy'];
-// onde o piloto senta: [frente, altura do assento, pose]
-const ASSENTO = { buggy: [-6, 17, 'senta'], moto: [-9, 25, 'moto'], custom: [-13, 20, 'custom'], fogo: [-13, 20, 'custom'], bike: [-9, 29, 'bici'], jet: [-8, 21, 'moto'], lancha: [-6, 14, 'pe'], pesqueiro: [-26, 13, 'pe'] };
 const RODA = { onibus: 13, caminhao: 12.500, moto: 11, custom: 12.5, fogo: 12.5, bike: 12.5 };
 const NEUTRO = ['#1b1c22', '#30343e', '#565d6b', '#b9bec6'];
 function geoVeic(t, col) {
@@ -63,72 +58,4 @@ function geoVeic(t, col) {
 function geoRodas(t) { // um eixo: duas rodas de carro ou uma de moto
   const V = VEH[t], m = new Malha(), r = RODA[t] || 10, w = V.W / 2; const roda = (z, lg) => { if (t === 'bike') { m.geo(new THREE.TorusGeometry(1, .07, 6, 22), mat4(0, 0, 0, 0, 0, 0, r * .94), '#22242b'); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI; m.vara([Math.cos(a) * r * .92, Math.sin(a) * r * .92, 0], [-Math.cos(a) * r * .92, -Math.sin(a) * r * .92, 0], .22, '#dfe3e8'); } return; } if (t === 'fogo' || t === 'custom') { m.geo(new THREE.TorusGeometry(1, .22, 8, 22), mat4(0, 0, 0, 0, 0, 0, r * .82, r * .82, r * 1.300), '#1b1c22'); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI; m.vara([Math.cos(a) * r * .8, Math.sin(a) * r * .8, 0], [-Math.cos(a) * r * .8, -Math.sin(a) * r * .8, 0], .4, t === 'fogo' ? '#ffb040' : '#e3e7ec'); } m.geo(prim('cil'), mat4(0, 0, 0, Math.PI / 2, 0, 0, 3, 7, 3), t === 'fogo' ? '#ff8a2a' : '#e3e7ec'); return; } m.geo(prim('cil'), mat4(0, 0, z, Math.PI / 2, 0, 0, r, lg, r), '#1f2026'); for (const s of [-1, 1]) { m.geo(prim('cil'), mat4(0, 0, z + s * lg * .5, Math.PI / 2, 0, 0, r * .62, .8, r * .62), '#c4c9d0'); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; m.geo(prim('esf6'), mat4(Math.cos(a) * r * .38, Math.sin(a) * r * .38, z + s * (lg * .5 + .3), 0, 0, 0, r * .13, r * .13, .6), '#30343e'); } } };
   if (V.k === 'car') { const g = r > 11 ? 9 : 7; roda(w - g * .6, g); roda(-w + g * .6, g); } else roda(0, 6); return m.fim();
-}
-const cacheVeic = {};
-let matVeic; // pintura com reflexo barato do céu
-function materialVeic() { if (matVeic) return matVeic; matVeic = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); lataria(matVeic); return matVeic; }
-class Vehicle {
-  constructor(sc, t, x, y, a = 0, ci) {
-    this.t = t; this.V = VES[t]; const V0 = VEH[t]; this.x = x; this.y = y; this.a = a; this.v = 0; this.ci = ci === undefined ? Math.random() * this.V.c.length | 0 : ci % this.V.c.length;
-    const k = t + this.ci, c = cacheVeic[k] || (cacheVeic[k] = geoVeic(t, this.V.c[this.ci])), g = this.g = new THREE.Group(), b = this.b = new THREE.Mesh(c, materialVeic()); b.castShadow = true; g.add(b); this.rod = []; if (this.V.k !== 'boat') { const q = cacheVeic['r' + t] || (cacheVeic['r' + t] = geoRodas(t)), r = RODA[t] || 10; for (const s of [-1, 1]) { const m = new THREE.Mesh(q, materialVeic()); m.position.set(s * (this.V.k === 'car' ? V0.L * .3 : V0.L / 2 - r), r, 0); m.rotation.order = 'YXZ'; g.add(m); this.rod.push(m); } }
-    G.sc.cena.add(g); this.sleep = 0; this.hornT = 0; this.stuck = 0; this.ig = 0; this.inc = 0; this.la = a; this.lv = 0; this.pop = G.boot ? 1 : 0; G.vehs.push(this); this.draw(0);
-  }
-  // arremessado pelo Lelo: voa, gira, quica e fica largado
-  lanca(vx, vy, vz) { if (this.ai) { const o = new Npc(G.sc, pick(FOLK), this.x + 36, this.y, { st: 'flee' }); o.t = 5; say(o, pick(['Meu carro virou passarinho!', 'O seguro não cobre isso!', 'Eu só parei no sinal!'])); this.ai = null; } this.lan = { vx, vy, vz, g: rnd(5, 8) * (Math.random() < .5 ? -1 : 1), q: 0 }; this.v = 0; this.sleep = 0; }
-  voa(dt) { const l = this.lan; l.vz -= 900 * dt; this.zv = Math.max(0, (this.zv || 0) + l.vz * dt); const nx = this.x + l.vx * dt, ny = this.y + l.vy * dt; if (this.ok(nx, ny) && !blocked(nx, ny, this.V.W * .4)) { this.x = nx; this.y = ny; } else { l.vx *= -.4; l.vy *= -.4; } this.vira = (this.vira || 0) + l.g * dt; this.a += l.g * .2 * dt; for (const o of G.npcs) if (!o.keep && this.zv < 40 && o.st !== 'tumble' && dist(o.x, o.y, this.x, this.y) < 36) o.tomba(l.vx * .5, l.vy * .5, 230, 40); if (this.zv <= 0 && l.vz < 0) { Snd.play('crash'); tremer(120, .006); puff(this.x, this.y, 8, '#efe6d2', 7); l.q++; l.vx *= .5; l.vy *= .5; l.vz = 170 / l.q; l.g *= .5; if (l.q > 2) { this.lan = null; this.zv = 0; this.vira = 0; } } }
-  kill() { if (this.fa) for (const f of this.fa) f.destroy(); if (this.luz) for (const f of this.luz) f.destroy(); G.sc.cena.remove(this.g); const i = G.vehs.indexOf(this); if (i >= 0) G.vehs.splice(i, 1); this.dead = 1; }
-  draw(dt = 0) { // posição, inclinação nas curvas, balanço da suspensão e rodas girando
-    const g = this.g, k = this.V.k, bo = k === 'boat', D = Math.min(1, dt * 7); if (this.pop < 1) { this.pop = Math.min(1, this.pop + dt * 5); } g.scale.setScalar(EV * (.2 + .8 * this.pop)); const da = dt ? angDiff(this.la, this.a) / dt : 0; this.la = this.a; const ac = dt ? (this.v - this.lv) / dt : 0; this.lv = this.v; this.inc = lerp(this.inc, clamp(da * this.v * (k === 'car' ? -.00012 : .0007), -.62, .62), D); this.arf = lerp(this.arf || 0, clamp(ac * .00016, -.07, .07), D); this.dir = lerp(this.dir || 0, clamp(da * .35, -.5, .5), D);
-    const h = bo ? NIVEL_MAR - 3 + ondaMar(this.x, this.y) + Math.sin(G.t * 2 + this.x * .01) * .7 + Math.min(4, Math.abs(this.v) * .012) : pisoVis(this.x, this.y); this.h = h + (this.zv || 0); g.position.set(this.x, this.h, this.y); g.rotation.order = 'YXZ'; g.rotation.y = -this.a; const by = bo ? Math.sin(G.t * 1.700 + this.x) * .025 : 0; if (k === 'car') { this.b.rotation.x = this.inc; this.b.rotation.z = this.arf; this.b.position.y = Math.sin(G.t * 13 + this.x) * Math.min(.5, Math.abs(this.v) * .0015); g.rotation.x = 0; } else { g.rotation.x = (bo ? this.inc * .6 : this.inc) + by; g.rotation.z = bo ? Math.min(.13, Math.abs(this.v) * .0003) + by : this.arf * .8; } if (this.vira) { g.rotation.x += this.vira; } if (G.night > .3 && k !== 'bike' && !bo && (this.ai || G.p && G.p.veh === this)) { if (!this.fa) this.fa = [fig('glow', 0, 0, .9, 190, { chao: 1, add: 1, col: 0xfff0c0 }), fig('glow', 0, 0, 14, 34, { add: 1, col: 0xfff3cf })]; const c = Math.cos(this.a), s = Math.sin(this.a), L = this.V.L * .5; this.fa.forEach((f, i) => { const d = L + (i ? 3 : 84); f.x = this.x + c * d; f.y = this.y + s * d; f.a = G.night * (i ? .8 : .42); f.vis = true; }); } else if (this.fa) for (const f of this.fa) f.vis = false;
-    if (this.rod.length) { this.gr = (this.gr || 0) - this.v * dt / ((RODA[this.t] || 10) * EV); this.rod[0].rotation.z = this.rod[1].rotation.z = this.gr; this.rod[1].rotation.y = -this.dir; }
-  }
-  ok(x, y) { const t = terrain(x, y); if (this.t === 'fogo') return t !== 'floor'; if (this.V.k === 'boat') return t === 'sea'; return t !== 'sea' && t !== 'floor'; }
-  // empurra para fora de paredes; devolve a força da pancada
-  collide() {
-    let hit = 0; const c = Math.cos(this.a), s = Math.sin(this.a), r = Math.max(8, this.V.W * .46), off = this.V.L * .34;
-    for (const o of this.V.L > 70 ? [off, 0, -off] : [off * .6, -off * .6]) {
-      const px = this.x + c * o, py = this.y + s * o;
-      for (const q of solidsNear(px, py, r)) { if (q.t === 'bench') continue; const nx = clamp(px, q.x, q.x + q.w), ny = clamp(py, q.y, q.y + q.d); let dx = px - nx, dy = py - ny, d = Math.hypot(dx, dy); if (d >= r) continue; if (d < .01) { dx = this.x - (q.x + q.w / 2); dy = this.y - (q.y + q.d / 2); d = Math.hypot(dx, dy) || 1; } const k = Math.min(r - d, 14); this.x += dx / d * k; this.y += dy / d * k; const into = -(c * dx / d + s * dy / d) * Math.sign(this.v || 1); if (into > .25) hit = Math.max(hit, into * Math.abs(this.v)); }
-    }
-    return hit;
-  }
-  drive(dt, I) { // jogador no comando: o joystick aponta para onde ir
-    const V = this.V, t = terrain(this.x, this.y), f = V.k === 'boat' ? 1 : t === 'sand' ? (V.sand ? .95 : .5) : t === 'grass' ? (V.sand ? .85 : .62) : 1; let tgt = 0;
-    if (I.m > .15) { const des = Math.atan2(I.y, I.x), d = angDiff(this.a, des); if (Math.abs(d) > 2.5 && this.v < 60) tgt = -V.max * .3 * I.m; else tgt = V.max * f * I.m * (I.run ? 1.25 : .85) * clamp(Math.cos(d) + .35, .25, 1); this.a += clamp(d, -1, 1) * V.turn * dt * clamp(Math.abs(this.v) / 130, .25, 1.15) * (tgt < 0 ? -.6 : 1); }
-    if (I.brk) { tgt = 0; this.v *= Math.pow(.02, dt); } const ac = tgt > this.v ? V.acc : V.acc * (V.k === 'boat' ? .7 : 1.5); this.v += clamp(tgt - this.v, -ac * dt, ac * dt);
-    this.step(dt);
-  }
-  step(dt) {
-    const ox = this.x, oy = this.y, c = Math.cos(this.a), s = Math.sin(this.a); const np = Math.min(5, Math.ceil(Math.abs(this.v) * dt / 8)) || 1; let h = 0; for (let i = 0; i < np; i++) { this.x += c * this.v * dt / np; this.y += s * this.v * dt / np; h = Math.max(h, this.collide()); } const n = this.V.L * .42 * Math.sign(this.v || 1);
-    if (!this.ok(this.x + c * n, this.y + s * n) || !this.ok(this.x, this.y)) { this.x = ox; this.y = oy; if (Math.abs(this.v) > 120) this.bump(Math.abs(this.v) * .5); this.v *= -.3; }
-    if (h > 40) { this.bump(h); this.v *= -.25; }
-    this.x = clamp(this.x, 40, WORLD.w - 40); this.y = clamp(this.y, 60, WORLD.h - 60);
-    for (const o of G.vehs) if (o !== this) { const d = dist(this.x, this.y, o.x, o.y), m = (this.V.W + o.V.W) * .62; if (d < m && d > .1) { const k = (m - d) / d; this.x += (this.x - o.x) * k * .6; this.y += (this.y - o.y) * k * .6; o.x -= (this.x - o.x) * k * .4; o.y -= (this.y - o.y) * k * .4; if (Math.abs(this.v) > 140) { this.bump(Math.abs(this.v)); this.v *= .4; o.stuck = 0; if (o.ai) say(o, pick(['Tá maluco?!', 'Meu parachoque novo!', 'Eu tô sem seguro!', 'Anotei a placa!'])); addChaos(.5); } } }
-  }
-  bump(h) { if (G.t - (this.bt || 0) < .3) return; this.bt = G.t; Snd.play('crash'); if (G.p.veh === this) { tremer(140, Math.min(.012, h / 40000)); puff(this.x + Math.cos(this.a) * this.V.L * .4, this.y + Math.sin(this.a) * this.V.L * .4, 16, '#fff6d8', 6); if (h > 330 && this.V.k !== 'boat') hurt(6); } }
-  // ---- trânsito ----
-  aiInit(A, B, frac) { const a = NODES[A], b = NODES[B], L = dist(a.x, a.y, b.x, b.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; this.ai = { A, B }; this.a = Math.atan2(uy, ux); const o = 31; this.x = lerp(a.x, b.x, frac) - uy * o; this.y = lerp(a.y, b.y, frac) + ux * o; this.route(); this.v = 120; this.cr = rnd(130, 190) * (this.t === 'moto' ? 1.2 : 1); }
-  route() { const { A, B } = this.ai, a = NODES[A], b = NODES[B], L = dist(a.x, a.y, b.x, b.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, op = b.n.filter(n => n !== A), C = (r => r === null ? pick(op.length ? op : [A]) : r)(this.pol ? rumoA(A, B) : null), n = NODES[C], M = dist(b.x, b.y, n.x, n.y), wx = (n.x - b.x) / M, wy = (n.y - b.y) / M, o = 31; this.ai.C = C; this.ai.q = [[b.x - ux * 84 - uy * o, b.y - uy * 84 + ux * o], [b.x + wx * 84 - wy * o, b.y + wy * 84 + wx * o]]; }
-  aiStep(dt) {
-    const q = this.ai.q[0]; let tv = this.cr;
-    if (this.sleep > 0) { this.sleep -= dt; this.v = Math.max(0, this.v - 500 * dt); return; }
-    if (dist(this.x, this.y, q[0], q[1]) < 26) { this.ai.q.shift(); if (!this.ai.q.length) { this.ai = { A: this.ai.B, B: this.ai.C }; this.route(); } }
-    const g = this.ai.q[0], des = Math.atan2(g[1] - this.y, g[0] - this.x), d = angDiff(this.a, des); this.a += clamp(d, -3.4 * dt, 3.4 * dt); if (this.ai.q.length === 1 || Math.abs(d) > .5) tv = Math.min(tv, 95);
-    const c = Math.cos(this.a), s = Math.sin(this.a); let block = 0; const chk = (x, y, rad, who) => { const dx = x - this.x, dy = y - this.y, f = dx * c + dy * s, l = Math.abs(-dx * s + dy * c); if (f > 0 && f < 60 + this.v * .35 + this.V.L * .3 + Math.max(0, this.V.L * .5 - 46) * .5 && l < rad) block = who; };
-    if (this.ig > 0) this.ig -= dt; else for (const o of G.vehs) if (o !== this && Math.abs(o.x - this.x) < 230 && Math.abs(o.y - this.y) < 230) { const e = Math.max(0, o.V.L * .5 - 46); chk(o.x, o.y, 29, 1); if (e && !block) { const ox = Math.cos(o.a) * e, oy = Math.sin(o.a) * e; chk(o.x - ox, o.y - oy, 31, 1); chk(o.x + ox, o.y + oy, 31, 1); } }
-    if (!G.p.veh && G.p.z < 30) chk(G.p.x, G.p.y, 27, 2); for (const o of G.npcs) if (o.z < 20) chk(o.x, o.y, 21, 3);
-    if (block) { tv = 0; this.stuck += dt; if (block === 2 && this.hornT <= 0 && this.stuck > .6) { this.hornT = rnd(2, 5); Snd.play('horn'); if (Math.random() < .6) say(this, pick(['Anda, criatura!', 'Tô atrasado pro pagode!', 'Sai da rua, meu anjo!', 'A faixa é logo ali!'])); } if (this.stuck > 3.5 && block !== 2) { this.ig = 1.6; this.stuck = 0; } } else this.stuck = 0;
-    this.hornT -= dt; this.v += clamp(tv - this.v, -520 * dt, 200 * dt); this.x += Math.cos(this.a) * this.v * dt; this.y += Math.sin(this.a) * this.v * dt;
-  }
-}
-function updTraffic(dt) {
-  const P = G.p, inside = P.x > 7600; let n = 0;
-  for (let i = G.vehs.length - 1; i >= 0; i--) { const v = G.vehs[i]; if (v.lan) { v.voa(dt); v.draw(dt); continue; } if (v.ai) { n++; const dd = dist(v.x, v.y, P.x, P.y); if (dd > 1900 || dd > 1150 && !Motor.ve(v.x, v.y)) { v.kill(); continue; } if (v.pol) viaturaUpd(v, dt); else { if (v.luz) { for (const f of v.luz) f.destroy(); v.luz = null; } v.aiStep(dt); } } else if (P.veh !== v) { if (Math.abs(v.v) > 1) { v.v *= Math.pow(.1, dt); v.step(dt); } if (!v.keep && dist(v.x, v.y, P.x, P.y) > 1900) { v.kill(); continue; } }
-    if (P.veh !== v) v.draw(dt); }
-  G.trT -= dt; if (G.trT < 0 && !inside) { G.trT = .35;
-    if (n < G.maxCars) for (let q = 0; q < 6; q++) { const A = Math.random() * NODES.length | 0, B = pick(NODES[A].n), f = rnd(.2, .8), x = lerp(NODES[A].x, NODES[B].x, f), y = lerp(NODES[A].y, NODES[B].y, f), d = dist(x, y, P.x, P.y); if (d > (Motor.ve(x, y, 120) ? 1250 : 500) && d < 1750 && !G.vehs.some(v => dist(v.x, v.y, x, y) < 230)) { const v = new Vehicle(G.sc, (t => /onibus|caminhao/.test(t) && G.vehs.some(o => o.t === t) ? 'hatch' : t)(pick(TRAFFIC)), x, y, 0); v.aiInit(A, B, f); break; } }
-    for (const k of PARK) { const d = dist(k[1], k[2], P.x, P.y); if (d < 1500 && (G.boot || d > 1000 || !Motor.ve(k[1], k[2])) && !(k.v && !k.v.dead) ) { if (inLocked(k[1], k[2])) continue; k.v = new Vehicle(G.sc, k[0], k[1], k[2], k[3]); } }
-  }
-  // carro do trânsito acerta o jogador
-  if (!P.veh && P.z < 24 && !inside) for (const v of G.vehs) if (v.ai && v.v > 90 && dist(v.x, v.y, P.x, P.y) < 30 && P.mode !== 'tumble' && !(P.inv > 0)) { P.mode = 'tumble'; P.tT = .9; P.vz = 260; P.vx = Math.cos(v.a) * 260; P.vy = Math.sin(v.a) * 260; hurt(16); solta(); P.gp = null; P.carga = 0; P.inv = 1.200; Snd.play('crash'); v.v = 0; toast(pick(['Atropelado por um boleto sobre rodas.', 'Você descobriu para que serve a faixa.', 'O para-choque mandou lembranças.'])); }
 }

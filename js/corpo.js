@@ -144,10 +144,10 @@ function cabeloE(m, H, o, F, k, hx, four, id) {
 }
 
 /* ---------- material com luz de contorno ---------- */
-function comBorda(mat, f = .5) { mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float bd = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); outgoingLight += diffuseColor.rgb * bd * ${f.toFixed(2)};\n#include <opaque_fragment>`); }; return mat; }
+function comBorda(mat, f = .5) { mat.onBeforeCompile = s => { curva(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float bd = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); outgoingLight += diffuseColor.rgb * bd * ${f.toFixed(2)};\n#include <opaque_fragment>`); }; return mat; }
 const cachePessoa = new Map();
 const ROUPA_FOGO = { top: '', topRaw: { a: '#1d1e24', b: '#8d8f98', pat: 'couro', sem: 1 }, bot: 'x', botRaw: { a: '#23262f', b: '#3a3e4c', longa: 1 }, shoe: 'tenis_preto', gls: 'nada', cap: 'nada', acc: 'corrente', caveira: 1, charuto: 1, v: 'fogo' };
-function modeloPessoa(H, o, fixo) { const key = H.id + '|' + ['top', 'bot', 'shoe', 'gls', 'cap', 'acc', 'charuto', 'bandana', 'caveira', 'v', 'vara', 'escudo', 'capacete', 'cartola', 'verde'].map(q => o[q] || '').join(','); let c = cachePessoa.get(key); if (!c) { const t = textura(atlasDe(H, o), 0); c = { key, geo: geoPessoa(H, o), tex: t, mat: comBorda(new THREE.MeshLambertMaterial({ map: t, vertexColors: true, side: THREE.DoubleSide })), n: 0, fixo }; cachePessoa.set(key, c); } return c; }
+function modeloPessoa(H, o, fixo) { const key = H.id + '|' + ['top', 'bot', 'shoe', 'gls', 'cap', 'acc', 'charuto', 'bandana', 'caveira', 'v', 'vara', 'escudo', 'capacete', 'cartola', 'verde'].map(q => o[q] || '').join(','); let c = cachePessoa.get(key); if (!c) { const t = textura(atlasDe(H, o), 0); c = { key, geo: geoPessoa(H, o), tex: t, mat: comBorda(new THREE.MeshStandardMaterial({ map: t, vertexColors: true, side: THREE.DoubleSide, roughness: .74, normalMap: TX.pano, normalScale: new THREE.Vector2(.35, .35) })), n: 0, fixo }; cachePessoa.set(key, c); } return c; }
 function largaPessoa(c) { c.n--; if (c.n <= 0 && cachePessoa.size > 34) { cachePessoa.delete(c.key); c.geo.dispose(); c.tex.dispose(); c.mat.dispose(); } }
 
 /* ---------- ator: malha + ossos + poses suaves ---------- */

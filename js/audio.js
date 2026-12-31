@@ -25,6 +25,8 @@ const Snd = {
     if (!this.ctx) return; const x = this.ctx, b = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(), s = x.currentTime + at;
     b.buffer = this.noise; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, s); f.frequency.exponentialRampToValueAtTime(f1, s + t); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0001, s + t); b.connect(f); f.connect(g); g.connect(dst || this.sfx); b.start(s, Math.random()); b.stop(s + t + .03);
   },
+  // moedas seguidas sobem de nota
+  moeda() { if (!this.ctx || !this.on) return; const t = this.ctx.currentTime; this.mn = t - (this.mt || 0) < .7 ? Math.min(12, (this.mn || 0) + 1) : 0; this.mt = t; const f = 784 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][this.mn] / 12); this.tone(f, f, .06, 'square', .07); this.tone(f * 1.5, f * 1.5, .14, 'triangle', .13, .04); },
   play(k) {
     if (!this.ctx || !this.on) return; const T = this.tone.bind(this), H = this.hiss.bind(this);
     ({
@@ -34,7 +36,7 @@ const Snd = {
       om: () => { for (const f of [110, 165, 220, 277]) T(f, f * .99, 2.2, 'sine', .2); T(1320, 1310, 2, 'sine', .07); }, slap: () => { H(.09, 1800, 600, .7); T(320, 120, .09, 'square', .12); }, throw: () => H(.12, 700, 1900, .25),
       crash: () => { H(.35, 900, 120, .8); T(140, 50, .25, 'square', .2); }, horn: () => { T(392, 392, .35, 'square', .12); T(494, 494, .35, 'square', .12); }, bell: () => { T(2100, 2100, .3, 'sine', .2); T(2100, 2100, .3, 'sine', .2, .16); },
       door: () => { T(200, 140, .12, 'triangle', .3); T(300, 210, .14, 'triangle', .2, .1); }, talk: () => T(rnd(240, 420), rnd(220, 460), .06, 'triangle', .13), ui: () => T(620, 760, .06, 'triangle', .16), bad: () => { T(300, 200, .2, 'square', .12); T(200, 110, .35, 'square', .12, .18); },
-      rola: () => H(.22, 500, 1400, .3), bloqueio: () => { T(1500, 900, .12, 'square', .14); T(2300, 1500, .1, 'triangle', .2); H(.08, 3000, 1500, .4); }, aviso: () => T(880, 1180, .1, 'square', .09), corrente: () => { for (let i = 0; i < 6; i++) T(1500 + rnd(-300, 500), 900, .05, 'square', .06, i * .028); H(.25, 700, 2600, .4); }, sirene: () => { T(700, 1150, .32, 'triangle', .16); T(1150, 700, .32, 'triangle', .16, .32); }, helice: () => { for (let i = 0; i < 4; i++) H(.05, 260, 200, .22, i * .07); }, lento: () => T(520, 90, .5, 'sine', .3),
+      troca: () => H(.09, 700, 2100, .16), agarrao: () => { H(.14, 500, 160, .7); T(210, 90, .22, 'square', .16); T(1900, 2300, .16, 'square', .1, .2); }, rola: () => H(.22, 500, 1400, .3), bloqueio: () => { T(1500, 900, .12, 'square', .14); T(2300, 1500, .1, 'triangle', .2); H(.08, 3000, 1500, .4); }, aviso: () => T(880, 1180, .1, 'square', .09), corrente: () => { for (let i = 0; i < 6; i++) T(1500 + rnd(-300, 500), 900, .05, 'square', .06, i * .028); H(.25, 700, 2600, .4); }, sirene: () => { T(700, 1150, .32, 'triangle', .16); T(1150, 700, .32, 'triangle', .16, .32); }, helice: () => { for (let i = 0; i < 4; i++) H(.05, 260, 200, .22, i * .07); }, lento: () => T(520, 90, .5, 'sine', .3),
       soco: () => { H(.08, 1300, 300, .7); T(170, 70, .11, 'sine', .5); }, socao: () => { H(.2, 900, 90, .9); T(130, 38, .3, 'sine', .7); }, estica: () => { T(180, 760, .16, 'sine', .3); T(760, 240, .16, 'sine', .2, .15); }, brabo: () => { T(70, 150, .6, 'sawtooth', .28); T(95, 60, .7, 'square', .12, .1); H(.6, 200, 900, .4); }, inferno: () => { H(.9, 300, 2600, .55); T(55, 110, .5, 'sawtooth', .28); T(60, 180, .7, 'sawtooth', .22, .35); },
       win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => T(f, f, .2, 'square', .13, i * .11)), step1: () => { T(660, 660, .1, 'square', .11); T(880, 880, .16, 'square', .11, .09); }, splash: () => H(.4, 1400, 300, .5), whistle: () => { T(1900, 2300, .16, 'square', .1); T(2300, 1900, .25, 'square', .1, .16); }, boom: () => { H(.7, 1200, 80, .7); T(90, 40, .5, 'sine', .4); }, gull: () => { T(1100, 700, .18, 'sawtooth', .06); T(1200, 720, .22, 'sawtooth', .06, .2); }, bark: () => { T(420, 240, .09, 'sawtooth', .16); T(430, 230, .1, 'sawtooth', .16, .16); }, swap: () => { H(.2, 500, 2500, .25); T(500, 900, .15, 'triangle', .2); }
     }[k] || (() => {}))();
@@ -57,8 +59,8 @@ const Snd = {
   almofada(l, at, t, v = .05) { for (const m of l) this.nota(MI(m), at, t, { w: [['sawtooth', 1, .5, -9], ['sawtooth', 1, .5, 9]], v: v * 1.7, a: .12, seg: .6, f0: 520, f1: 1150, eco: .5 }); },
   baixo(m, at, t, v = .5, sujo) { this.nota(MI(m), at, t, { w: sujo ? [['sawtooth', 1, .7], ['sine', .5, .8]] : [['triangle', 1, 1], ['sine', 1, .6], ['sawtooth', 1, .13]], v, f0: sujo ? 900 : 750, f1: sujo ? 260 : 220, seg: .55, dst: sujo ? this.sujo : this.faixa }); },
   guitarra(m, at, t, v = .12, de) { this.nota(MI(m), at, t, { w: [['sawtooth', 1, .6, -3], ['square', 1, .25, 4]], v: v * 2, f0: 2300, f1: 620, q: 1.600, eco: .7, de: de || 0, dt: .07 }); },
-  qual() { // qual música cabe agora
-    const P = typeof G === 'object' && G.p; if (!P || !G.on) return 'rua'; if (G.stars > 0 && !(P.x > 7600) || typeof Luta === 'object' && Luta.quente > 0) return 'briga'; if (P.veh && P.veh.V.k !== 'bike') return 'estrada'; return G.night > .55 ? 'noite' : 'rua'; },
+  // qual música cabe agora
+  qual() { return Cor.est === 'corre' ? Cor.poder ? 'briga' : G.night > .55 ? 'noite' : 'estrada' : 'rua'; },
   tick(sea, eng) {
     if (!this.ctx || this.ctx.state !== 'running') return; const x = this.ctx, t = x.currentTime; if (!this.faixa) this.mesa();
     this.sea.gain.setTargetAtTime(sea * (.22 + .12 * Math.sin(t * .7)), t, .3);

@@ -1,8 +1,6 @@
 // Utilidades compartilhadas por todos os módulos.
 const TAU = Math.PI * 2;
-// escala: gente, veículos e objetos pequenos em relação à cidade. Dentro das salas tudo volta ao tamanho antigo
-const EP = .72, EV = .78, EO = { bench: .76, trash: .78, hydrant: .76, guarda: .8, canga: .74, prancha: .76, bomba: .82, caixa: .84, salva: .86, binoculo: .78, canteiro: .85, barraca: .8 };
-const escObj = (t, x) => x > 7600 ? 1 : EO[t] || 1, escSala = x => x > 7600 ? 1 / EP : 1;
+const EP = 1, EV = 1; // escala dos bonecos e dos veículos
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
@@ -28,3 +26,5 @@ function P(c, d, fill, stroke, lw) { // desenha um caminho SVG no canvas
 function E(c, x, y, rx, ry, fill, stroke, lw, rot) { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
 function RR(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
 function R(c, x, y, w, h, fill) { c.fillStyle = fill; c.fillRect(x, y, w, h); }
+
+const LINE = '#3a2a30';

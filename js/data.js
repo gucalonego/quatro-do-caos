@@ -3,48 +3,42 @@ const CHARS = {
   felipe: {
     nome: 'Felipe', titulo: 'O Buda da Paz', cor: '#e8a21c', poder: 'Aura de paz', alt: 1.05,
     desc: 'Tão calmo que a calma dele pega. Ninguém discute perto do Felipe por mais de dez segundos.',
-    habil: 'Flutua em lótus e solta uma onda de paz: quem estiver perto se encanta, relaxa e dorme. Vale para guardas e motoristas.',
-    attr: { Velocidade: 3, Fôlego: 4, Pulo: 3, Paz: 5 },
+    habil: 'Flutua em lótus e a pista entra em harmonia: ônibus e barreiras sobem e saem do caminho.',
     skin: { b: '#dca07a', s: '#bf7d5a', l: '#efbd99', line: '#6b3a28' }, hair: { b: '#2a1f1b', l: '#54403a', d: '#15100e' },
     outfit: { top: 'folha', bot: 'berm_preta', shoe: 'chinelo', gls: 'hexa', cap: 'nada', acc: 'tornozeleira' }
   },
   gustavo: {
     nome: 'Gustavo', titulo: 'O Homem-Teia', cor: '#d8342b', poder: 'Teias', alt: 1.0,
     desc: 'Bigode de respeito, teia no pulso e zero paciência para semáforo.',
-    habil: 'Segure para balançar entre prédios. Ande contra a parede para escalar. Pula bem mais alto que os outros.',
-    attr: { Velocidade: 3, Fôlego: 4, Pulo: 5, Paz: 2 },
+    habil: 'Balança de teia em teia por cima do trânsito, sem encostar em nada.',
     skin: { b: '#d99c76', s: '#ba7856', l: '#ecb893', line: '#673726' }, hair: { b: '#1c1a1b', l: '#47444a', d: '#0c0b0c' },
     outfit: { top: 'teia', bot: 'berm_preta', shoe: 'tenis_branco', gls: 'quadrado', cap: 'nada', acc: 'tornozeleira' }
   },
   julia: {
     nome: 'Júlia', titulo: 'A Veloz', cor: '#1f6fb8', fem: 1, poder: 'Supervelocidade', alt: .98,
     desc: 'Chega antes do próprio convite. Já perdeu três chinelos na barreira do som.',
-    habil: 'Liga e desliga a supervelocidade. No embalo, corre até por cima do mar.',
-    attr: { Velocidade: 5, Fôlego: 5, Pulo: 3, Paz: 2 },
+    habil: 'Vira um raio e atravessa tudo que aparecer pela frente.',
     skin: { b: '#dd9f7e', s: '#c07a5e', l: '#efbb9c', line: '#6d3a2a' }, hair: { b: '#4a3126', l: '#7d5a42', d: '#2b1b15' },
     outfit: { top: 'marinho', bot: 'berm_jeans', shoe: 'tenis_azul', gls: 'nada', cap: 'palmeiras', acc: 'argola' }
   },
   giovana: {
-    nome: 'Giovana', titulo: 'A Moça Elástica', cor: '#ef6a2e', fem: 1, poder: 'Elástico', alt: .95,
+    nome: 'Giovana', titulo: 'A Moça Elástica', cor: '#ef6a2e', fem: 1, poder: 'Corpo elástico', alt: .95,
     desc: 'Alcança a última coxinha da mesa sem sair da cadeira.',
-    habil: 'Em movimento, segure o poder: o braço estica, agarra um prédio e ela balança pela cidade. Parada, as pernas esticam e ela passa por cima de muro e de guarda. O soco dela vai longe.',
-    attr: { Velocidade: 3, Fôlego: 3, Pulo: 4, Paz: 4 },
+    habil: 'As pernas esticam, ela passa por cima dos ônibus e amassa o que pisar.',
     skin: { b: '#cf8f63', s: '#ad6d46', l: '#e5ad83', line: '#5f3420' }, hair: { b: '#2b1d19', l: '#54392f', d: '#170f0d' },
     outfit: { top: 'laranja', bot: 'calca_branca', shoe: 'tenis_branco', gls: 'oval', cap: 'girafa', acc: 'corrente' }
   },
   angelo: {
-    nome: 'Ângelo', titulo: 'O Caveira do Asfalto', cor: '#c2410c', poder: 'Motoqueiro em chamas', alt: 1.03, gordo: 1,
+    nome: 'Ângelo', titulo: 'O Caveira do Asfalto', cor: '#c2410c', poder: 'Caveira em chamas', alt: 1.03, gordo: 1,
     desc: 'Barba branca, óculos escuros e nenhuma pressa. A não ser em cima da moto.',
-    habil: 'A cabeça vira uma caveira em chamas e surge uma moto com rodas de fogo, que anda até no mar. Charuto incluso. Toque de novo para apagar.',
-    attr: { Velocidade: 4, Fôlego: 3, Pulo: 2, Paz: 3 },
+    habil: 'A cabeça pega fogo e surge a custom infernal, que joga tudo para o alto.',
     skin: { b: '#e0a083', s: '#c27a5f', l: '#f2c0a6', line: '#7a3d2c' }, hair: { b: '#dedbd4', l: '#faf9f5', d: '#a09b91' },
     outfit: { top: 'regata_branca', bot: 'short_laranja', shoe: 'chinelo', gls: 'esportivo', cap: 'nada', acc: 'corrente' }
   },
   lelo: {
     nome: 'Lelo', titulo: 'O Gordinho Brabo', cor: '#4f9a5a', poder: 'Força do gordinho', alt: 1.0, gordo: 1,
     desc: 'Riso solto, joinha na mão e uma força que nem a balança explica.',
-    habil: 'Cresce, fica verde de raiva e superforte. O soco manda gente e carro longe, e o pulo faz a rua tremer.',
-    attr: { Velocidade: 2, Fôlego: 5, Pulo: 3, Paz: 3 },
+    habil: 'Cresce, fica verde e arremessa carro, ônibus e bonde.',
     skin: { b: '#d9987a', s: '#b97358', l: '#edb99d', line: '#6f3828' }, hair: { b: '#77695f', l: '#a3968c', d: '#4a3f38' },
     outfit: { top: 'polo_azul', bot: 'short_azul', shoe: 'chinelo', gls: 'nada', cap: 'nada', acc: 'corrente' }
   }
@@ -125,11 +119,4 @@ const CLOTHES = {
     boia: { n: 'Boia flamingo', p: 220 },
     capa: { n: 'Capa de herói', p: 300 }
   }
-};
-const ITEMS = {
-  acai: { n: 'Açaí na tigela', d: 'Recupera 40 de vida', p: 15, hp: 40, c: '#5a2a63' },
-  coxinha: { n: 'Coxinha', d: 'Recupera 70 de vida', p: 25, hp: 70, c: '#d98b34' },
-  guarana: { n: 'Guaraná gelado', d: 'Enche a barra de poder', p: 20, en: 100, c: '#2c8c45' },
-  coco: { n: 'Água de coco', d: 'Um pouco dos dois', p: 18, hp: 25, en: 50, c: '#4fa84a' },
-  protetor: { n: 'Protetor FPS 900', d: 'Some com todo o caos da ficha', p: 60, chaos: 1, c: '#f2a13a' }
 };
