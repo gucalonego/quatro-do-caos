@@ -5,28 +5,28 @@ const CHARS = {
     desc: 'Tão calmo que a calma dele pega. Ninguém discute perto do Felipe por mais de dez segundos.',
     habil: 'Flutua em lótus e a pista entra em harmonia: ônibus e barreiras sobem e saem do caminho.',
     skin: { b: '#dca07a', s: '#bf7d5a', l: '#efbd99', line: '#6b3a28' }, hair: { b: '#2a1f1b', l: '#54403a', d: '#15100e' },
-    outfit: { top: 'folha', bot: 'berm_preta', shoe: 'chinelo', gls: 'hexa', cap: 'nada', acc: 'tornozeleira' }
+    outfit: { top: 'folha', bot: 'berm_preta', shoe: 'chinelo', gls: 'nada', cap: 'nada', acc: 'tornozeleira' }
   },
   gustavo: {
     nome: 'Gustavo', titulo: 'O Homem-Teia', cor: '#d8342b', poder: 'Teias', alt: 1.0,
     desc: 'Bigode de respeito, teia no pulso e zero paciência para semáforo.',
     habil: 'Balança de teia em teia por cima do trânsito, sem encostar em nada.',
     skin: { b: '#d99c76', s: '#ba7856', l: '#ecb893', line: '#673726' }, hair: { b: '#1c1a1b', l: '#47444a', d: '#0c0b0c' },
-    outfit: { top: 'teia', bot: 'berm_preta', shoe: 'tenis_branco', gls: 'quadrado', cap: 'nada', acc: 'tornozeleira' }
+    outfit: { top: 'teia', bot: 'berm_preta', shoe: 'tenis_branco', gls: 'nada', cap: 'nada', acc: 'tornozeleira' }
   },
   julia: {
     nome: 'Júlia', titulo: 'A Veloz', cor: '#1f6fb8', fem: 1, poder: 'Supervelocidade', alt: .98,
     desc: 'Chega antes do próprio convite. Já perdeu três chinelos na barreira do som.',
     habil: 'Vira um raio e atravessa tudo que aparecer pela frente.',
     skin: { b: '#dd9f7e', s: '#c07a5e', l: '#efbb9c', line: '#6d3a2a' }, hair: { b: '#4a3126', l: '#7d5a42', d: '#2b1b15' },
-    outfit: { top: 'marinho', bot: 'berm_jeans', shoe: 'tenis_azul', gls: 'nada', cap: 'palmeiras', acc: 'argola' }
+    outfit: { top: 'marinho', bot: 'berm_jeans', shoe: 'tenis_azul', gls: 'nada', cap: 'nada', acc: 'argola' }
   },
   giovana: {
     nome: 'Giovana', titulo: 'A Moça Elástica', cor: '#ef6a2e', fem: 1, poder: 'Corpo elástico', alt: .95,
     desc: 'Alcança a última coxinha da mesa sem sair da cadeira.',
     habil: 'As pernas esticam, ela passa por cima dos ônibus e amassa o que pisar.',
     skin: { b: '#cf8f63', s: '#ad6d46', l: '#e5ad83', line: '#5f3420' }, hair: { b: '#2b1d19', l: '#54392f', d: '#170f0d' },
-    outfit: { top: 'laranja', bot: 'calca_branca', shoe: 'tenis_branco', gls: 'oval', cap: 'girafa', acc: 'corrente' }
+    outfit: { top: 'laranja', bot: 'calca_branca', shoe: 'tenis_branco', gls: 'nada', cap: 'nada', acc: 'corrente' }
   },
   angelo: {
     nome: 'Ângelo', titulo: 'O Caveira do Asfalto', cor: '#c2410c', poder: 'Caveira em chamas', alt: 1.03, gordo: 1,
